@@ -250,7 +250,10 @@ class IPhreeqc(object):
 
     def get_error_string(self):
         """Retrieve the error messages."""
-        return self._get_error_string(self.id_).decode('utf-8')
+        # The message can quote input that is not UTF-8.
+        return self._get_error_string(self.id_).decode(
+            'utf-8', errors='replace'
+        )
 
     def get_selected_output_value(self, row, col):
         """Get one value from selected output at given row and column."""

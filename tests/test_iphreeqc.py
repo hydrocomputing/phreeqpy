@@ -64,3 +64,10 @@ def test_load_good_database_after_bad_one(phreeqc):
 def test_run_without_database_raises_exception(phreeqc):
     with pytest.raises(Exception, match='No database is loaded'):
         phreeqc.run_string(PH_INPUT)
+
+
+def test_load_bad_database_that_is_not_utf8(phreeqc, tmp_path):
+    path = tmp_path / 'latin1.dat'
+    path.write_bytes('SOLUTION_SPECIES\nfoo = bär\n'.encode('latin-1'))
+    with pytest.raises(PhreeqcException, match='foo = b'):
+        phreeqc.load_database(str(path))

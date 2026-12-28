@@ -57,3 +57,10 @@ def test_advection_has_no_number_after_other_keyword():
     adv = keywords.Advection()
     with pytest.raises(NameError):
         adv.number = 1
+
+
+def test_advection_writes_only_given_identifiers():
+    adv = keywords.Advection()
+    adv.cells = 3
+    adv.shifts = 2
+    assert str(adv) == 'ADVECTION\n    -cells 3\n    -shifts 2'

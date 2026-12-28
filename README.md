@@ -27,6 +27,8 @@ PhreeqcRM needs two more packages and Python 3.11 or later:
 
     pip install phreeqpy phreeqcrm pandas
 
+The example also needs `matplotlib`.
+
 The conda package includes everything for IPhreeqc and PhreeqcRM:
 
     conda install -c hydrocomputing phreeqpy

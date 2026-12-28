@@ -12,7 +12,7 @@ import string
 import textwrap
 import types
 
-from phreeqpy.input.datatypes import DataType, NumberRange
+from phreeqpy.input.datatypes import NumberRange
 
 UPPERCASE = set(string.ascii_uppercase)
 
@@ -120,9 +120,9 @@ class Keyword(object):
             code += (' %s' % self.description).rstrip()
         code = [code]
         for name in self.__phreeqpy_allowed_identifiers__:
-            identifier =  getattr(self, name)
-            if isinstance(identifier, DataType):
-                code.append('    -%s %s' % (name, identifier))
+            # PHREEQC has its own defaults and keeps earlier settings.
+            if hasattr(self, '_' + name):
+                code.append('    -%s %s' % (name, getattr(self, name)))
         for line in self.__phreeqpy_data_lines__:
             code.append(line)
         return '\n'.join(code)
