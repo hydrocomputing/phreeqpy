@@ -7,6 +7,7 @@ This is exchangeable with the COM interface.
 """
 
 import ctypes
+import errno
 import os
 import sys
 
@@ -71,7 +72,12 @@ class IPhreeqc(object):
                 c_int,
             ),
             ('_add_error', phreeqc.AddError, [c_int, ctypes.c_char_p], c_int),
-            ('_add_error', phreeqc.AddWarning, [c_int, ctypes.c_char_p], c_int),
+            (
+                '_add_warning',
+                phreeqc.AddWarning,
+                [c_int, ctypes.c_char_p],
+                c_int,
+            ),
             (
                 '_clear_accumlated_lines',
                 phreeqc.ClearAccumulatedLines,
@@ -176,7 +182,7 @@ class IPhreeqc(object):
             msg = 'An error occured.\n'
         else:
             msg = 'Wrong error number.'
-        raise Exception(msg + self.get_error_string())
+        raise PhreeqcException(msg + self.get_error_string())
 
     def accumulate_line(self, line):
         """Put line in input buffer."""
@@ -262,7 +268,7 @@ class IPhreeqc(object):
         elif type_ == 0:
             val = None
         if type_ == 1:
-            self.raise_error(value.error_code)
+            self.raise_ipq_error(value.error_code)
         return val
 
     def get_selected_output_array(self):
@@ -314,16 +320,31 @@ class IPhreeqc(object):
         self._set_output_file_on(self.id_, 1)
 
     def load_database(self, database_name):
-        """Load a database with given file_name."""
-        self.phc_database_error_count = self._load_database(
-            self.id_, database_name.encode('utf-8')
-        )
+        """Load a database with given file_name.
+
+        Raises `FileNotFoundError` if there is no such file and
+        `PhreeqcException` if there are errors in the database.
+        """
+        errors = self._load_database(self.id_, database_name.encode('utf-8'))
+        self.phc_database_error_count = errors
+        if errors != 0:
+            if not os.path.isfile(database_name):
+                raise FileNotFoundError(
+                    errno.ENOENT, os.strerror(errno.ENOENT), database_name
+                )
+            self.raise_string_error(errors)
 
     def load_database_string(self, input_string):
-        """Load a database from a string."""
-        self.phc_database_error_count = self._load_database_string(
+        """Load a database from a string.
+
+        Raises `PhreeqcException` if there are errors in the database.
+        """
+        errors = self._load_database_string(
             self.id_, ctypes.c_char_p(input_string.encode('utf-8'))
         )
+        self.phc_database_error_count = errors
+        if errors != 0:
+            self.raise_string_error(errors)
 
     @property
     def row_count(self):
