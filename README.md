@@ -15,10 +15,19 @@ demonstrates with an example how PhreeqPy works.
 
 Starting from version 0.6, PhreeqPy supports
 [PhreeqcRM](https://water.usgs.gov/water-resources/software/PHREEQC/PhreeqcRM_AbstractAWR.pdf).
-Due to missing dependencies on PyPi, PhreeqcRM is only available in the conda
-package, not via PyPi.
+See `examples/phreeqcrm/advect.py` for a usage example for PhreeqcRM.
 
-Install with:
+## Installation
+
+Install PhreeqPy with the IPhreeqc interface from PyPI:
+
+    pip install phreeqpy
+
+PhreeqcRM needs two more packages and Python 3.11 or later:
+
+    pip install phreeqpy phreeqcrm pandas
+
+The conda package includes everything for IPhreeqc and PhreeqcRM:
 
     conda install -c hydrocomputing phreeqpy
 
@@ -31,9 +40,20 @@ For pixi add this to your `pixi.toml`:
     [dependencies]
     phreeqpy = { version = "*", channel = "hydrocomputing" }
 
-See `examples/phreeqcrm/advect.py` for an usage example for PhreeqcRM.
+## Creating PHREEQC input
 
-The IPhreeqc interface, i.e. all functionality before version 0.6,
-is still available via a `pip` install:
+The package `phreeqpy.input` creates PHREEQC input from Python objects. It is
+experimental and supports only the keywords `ADVECTION` and
+`EQUILIBRIUM_PHASES`.
 
-    pip install phreeqpy
+## Contributing
+
+Contributions are welcome. See
+[CONTRIBUTING.md](https://github.com/hydrocomputing/phreeqpy/blob/main/CONTRIBUTING.md).
+
+## License
+
+PhreeqPy uses the
+[BSD-3-Clause license](https://github.com/hydrocomputing/phreeqpy/blob/main/LICENSE).
+The included IPhreeqc libraries come with the
+[notice of the USGS](https://github.com/hydrocomputing/phreeqpy/blob/main/NOTICE-PHREEQC).

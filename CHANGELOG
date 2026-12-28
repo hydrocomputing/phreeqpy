@@ -1,4 +1,25 @@
 
+Changes in version 0.6.2
+------------------------
+
+* `load_database()` and `load_database_string()` raise an exception if there
+  are errors. Before, scripts continued without a working database.
+* `add_error()` and `add_warning()` work as documented
+* Port the experimental `phreeqpy.input` to Python 3. It supports the keywords
+  ADVECTION and EQUILIBRIUM_PHASES. Unfinished modules for other keywords are
+  removed.
+* Use the standard BSD-3-Clause license text
+* Include the USGS notice for the IPhreeqc libraries
+* Add contribution guidelines
+
+Planned changes:
+
+* Version 0.7 will need Python 3.13 or later. It will no longer include
+  IPhreeqc libraries but use the one from the package `phreeqcrm`. Using your
+  own library will still be possible.
+* Version 1.0 will remove the COM server module `phreeqc_com`. Please use
+  `phreeqc_dll` instead, which also works with 64-bit Windows.
+
 Changes in version 0.6
 ----------------------
 
