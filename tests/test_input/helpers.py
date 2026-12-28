@@ -11,7 +11,7 @@ def show_code(desired, generated, whitespace_fill=None):
     if whitespace_fill:
         generated = generated.replace(' ', whitespace_fill)
         desired= desired.replace(' ', whitespace_fill)
-    print '\ndesired:\n'
-    print desired
-    print '\ngenerated:\n'
-    print generated
+    print('\ndesired:\n')
+    print(desired)
+    print('\ngenerated:\n')
+    print(generated)

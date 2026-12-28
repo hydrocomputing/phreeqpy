@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-import py.test
+import pytest
 
 import helpers
 from phreeqpy.input import keywords
@@ -33,4 +33,27 @@ def test_advection_all():
 
 def test_advection_wrong_identifier():
     adv = keywords.Advection()
-    py.test.raises(NameError, setattr, adv, 'wrong', 5)
+    pytest.raises(NameError, setattr, adv, 'wrong', 5)
+
+
+def test_advection_instances_are_independent():
+    first = keywords.Advection()
+    second = keywords.Advection()
+    first.cells = 5
+    second.cells = 7
+    assert first.cells.value == 5
+    assert second.cells.value == 7
+
+
+def test_advection_value_can_only_be_set_once():
+    adv = keywords.Advection()
+    adv.cells = 5
+    with pytest.raises(AttributeError):
+        adv.cells = 6
+
+
+def test_advection_has_no_number_after_other_keyword():
+    keywords.EquilibriumPhases()
+    adv = keywords.Advection()
+    with pytest.raises(NameError):
+        adv.number = 1

@@ -29,10 +29,10 @@ def phreeqpy_help(thing=None, verbose=False):
         This module provides access to all PHREEQC keywords such ADVECTION,
         SOLUTION ...
         """
-        print '\n' + '#' * 70
-        print textwrap.dedent(help_message).strip()
+        print('\n' + '#' * 70)
+        print(textwrap.dedent(help_message).strip())
     elif isinstance(thing, Keyword):
-        print '\n' + '#' * 70
+        print('\n' + '#' * 70)
         help_text = thing.__phreeqpy_all_docs__['keyword'] + '\n'
         help_text += textwrap.fill(thing.__doc__)
         if verbose:
@@ -41,7 +41,7 @@ def phreeqpy_help(thing=None, verbose=False):
                 text = thing.__phreeqpy_all_docs__['identifier_' + name]
                 help_text += textwrap.fill(text, initial_indent='    ',
                                            subsequent_indent='    ')
-        print help_text
+        print(help_text)
     elif hasattr(thing, '__phreeqpy_help__'):
         print('\n' + '#' * 70)
         print('Name:\n     ', thing.__name__)
@@ -50,7 +50,7 @@ def phreeqpy_help(thing=None, verbose=False):
         print(textwrap.fill(thing.__phreeqpy_help__(),
                             initial_indent='      ',
                             subsequent_indent='      '))
-        print
+        print()
     else:
         help(thing)
 
@@ -76,6 +76,10 @@ class Keyword(object):
     __phreeqpy_data_lines__ = []
 
     def __init__(self):
+        # Each instance needs its own lists. `__setattr__` checks the first one.
+        object.__setattr__(self, '__phreeqpy_allowed_attr__',
+                           list(self.__phreeqpy_allowed_attr__))
+        object.__setattr__(self, '__phreeqpy_data_lines__', [])
         for name in self.__phreeqpy_allowed_identifiers__:
             self.__phreeqpy_allowed_attr__ .append(name)
             self.__phreeqpy_allowed_attr__ .append('_' + name)
@@ -88,7 +92,7 @@ class Keyword(object):
         self.keyword = self._make_keyword()
         if self.__phreeqpy_data_definition__:
             self.__phreeqpy_allowed_attr__.append('add_data_line')
-            self.add_data_line = types.MethodType(add_data_line, self, Keyword)
+            self.add_data_line = types.MethodType(add_data_line, self)
 
     def __phreeqpy_help__(self):
         """Will be called by `help` replacement."""
@@ -143,23 +147,20 @@ class Identifier(object):
     """
 
     def __init__(self, name, ptype, doc=None, default=None):
-        """Important set `initialized` to False.
+        """The value is stored in the instance under `_name`.
         """
-        self.initialized = False
         self.name = '_' + name
         self.ptype = ptype
         self.__doc__ = doc
         self.default = ptype(default, self.__doc__, self.name[1:])
 
     def __set__(self, instance, value):
-        """Can only be called once, because we set `initialized` to True
-        after first call.
+        """Can only be called once per instance.
         """
-        if self.initialized:
+        if hasattr(instance, self.name):
             raise AttributeError('No changes allowed after initialization.')
         typed_value = self.ptype(value, self.__doc__, self.name[1:])
         setattr(instance, self.name, typed_value)
-        self.initialized = True
 
     def __get__(self, instance, cls):
         return getattr(instance, self.name, self.default)
@@ -180,72 +181,64 @@ class DataEntry(object):
         return self.__str__()
 
 class DataLine(object):
+    """Definition of one line of data.
+
+    Entries in lists are optional. Only one entry of a tuple can be used.
+    """
+
     def __init__(self, *entries):
         self.entries = entries
         self.make_order()
 
     def make_order(self):
-        def flatten(entries, istuple=False):
+        """Find order of entries and which are required or exclusive.
+        """
+        def flatten(entries, optional=False):
             for entry in entries:
                 if isinstance(entry, list):
-                    optional.append([])
-                    flatten(entry)
+                    flatten(entry, optional=True)
                 elif isinstance(entry, tuple):
-                    exlusive.append((entry[0].name, entry[1].name))
-                    optional[-1].append((entry[0].name, entry[1].name))
-                    flatten(entry, istuple=True)
+                    exclusive.append((entry[0].name, entry[1].name))
+                    flatten(entry, optional=True)
                 else:
-                    if not istuple:
-                        optional[-1].append(entry)
+                    if not optional:
+                        required.append(entry.name)
                     order.append(entry)
 
         order = []
-        exlusive = []
-        optional = [[]]
+        exclusive = []
+        required = []
         flatten(self.entries)
-        optional = [set(entries) for entries in optional]
-        number_optional = [len(entries) for entries in optional]
-        print(optional)
-        print(number_optional)
-        cum_numbers = [number_optional[0]]
-        for number in number_optional[1:]:
-            cum_numbers.append(cum_numbers[-1] + number)
-        print(cum_numbers)
-        #raise
         self.order = order
-        self.names = [entry.name for entry in self.order]
-        self.allowed = set(self.names)
-        self.required = optional[1]
-        self.exlusive = exlusive
-        self.optional = optional[1:]
+        self.names = [entry.name for entry in order]
+        self.required = required
+        self.exclusive = exclusive
 
     def validate(self, line):
-        available = set(entry.name[1:] for entry in line.keys())
-        missing = self.required - available
-        if missing:
-            robj = self.required.pop()
-            aobj = available.pop()
-            print(aobj, robj.name)
-            print(id(aobj), id(robj))
-            raise NameError('The following names must be specifed:\n'
-                            '\n'.join(missing))
-        for pair in self.exlusive:
-            if pair[0] in line and pair[1] in line:
-                raise NameError('Only "%s" or %s" can be used at a time.'
-                                % pair + ' Both found')
+        """Check names and values and return the line as string.
+        """
         for name in line:
-            if name not in self.allowed:
-                raise NameError('Name "%s" is not allowed' % name +
+            if name not in self.names:
+                raise NameError('Name "%s" is not allowed.\n' % name +
                                 'Allowed are only the following names:\n' +
                                 '\n'.join(self.names))
+        missing = [name for name in self.required if name not in line]
+        if missing:
+            raise NameError('The following names must be specified:\n' +
+                            '\n'.join(missing))
+        for pair in self.exclusive:
+            if pair[0] in line and pair[1] in line:
+                raise NameError('Only "%s" or "%s" can be used at a time.'
+                                % pair + ' Both found.')
+        # PHREEQC reads by position. Therefore, entries left out before the
+        # last given one need their default value.
+        last = max(self.names.index(name) for name in line)
         clean_line = []
-        for entry in self.order:
-            try:
-                value = line[entry.name]
-                typed_value = entry.ptype(value, self.__doc__, entry.name)
+        for entry in self.order[:last + 1]:
+            value = line.get(entry.name, entry.default)
+            if entry.name in line or value is not None:
+                typed_value = entry.ptype(value, entry.__doc__, entry.name)
                 clean_line.append(str(typed_value))
-            except KeyError:
-                pass
         return ' '.join(clean_line)
 
     def __str__(self):

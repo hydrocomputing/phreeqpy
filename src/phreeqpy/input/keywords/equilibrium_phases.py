@@ -10,7 +10,7 @@
 """
 
 __all_ = ['EquilibriumPhases']
-from phreeqpy.input.base import Identifier, DataLine, Keyword
+from phreeqpy.input.base import DataEntry, DataLine, Keyword
 from phreeqpy.input.datatypes import (Bool, CellNumberList, Float,
                                       PositiveFloat, String)
 
@@ -96,22 +96,18 @@ class EquilibriumPhases(Keyword):
     """Keyword EquilibriumPhases."""
     __phreeqpy_all_docs__ = DOC
     __doc__ = DOC['keyword_EQUILIBRIUM_PHASES']
-    __phreeqpy_allowed_identifiers__ = ['phase_name', 'saturation_index',
-                                        'alternative_formula',
-                                        'alternative_phase', 'amount']
+    __phreeqpy_allowed_identifiers__ = []
     __phreeqpy_has_number__ = True
     __phreeqpy_has_description__ = True
-    phase_name = Identifier('phase_name', ptype=String, doc=DOC['entry_phase name'],
-                       default=None)
-    sat_index = Identifier('saturation_index', ptype=Float,
+    phase_name = DataEntry('phase_name', ptype=String,
+                           doc=DOC['entry_phase name'], default=None)
+    sat_index = DataEntry('saturation_index', ptype=Float,
                           doc=DOC['entry_saturation_index'], default=0.0)
-    alt_formula = Identifier('alternative_formula', ptype=String,
+    alt_formula = DataEntry('alternative_formula', ptype=String,
                             doc=DOC['entry_alternative_formula'], default=None)
-    alt_phase = Identifier('alternative_phase', ptype=String,
+    alt_phase = DataEntry('alternative_phase', ptype=String,
                           doc=DOC['entry_alternative_phase'], default=None)
-    amount = Identifier('amount', ptype=PositiveFloat, doc=DOC['entry_amount'],
+    amount = DataEntry('amount', ptype=PositiveFloat, doc=DOC['entry_amount'],
                        default=10.0)
     line1 = DataLine(phase_name,[sat_index, [(alt_formula, alt_phase), [amount]]])
     __phreeqpy_data_definition__ = [line1]
-
-    

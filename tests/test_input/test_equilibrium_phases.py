@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-import py.test
+import pytest
 
 import helpers
 from phreeqpy.input import keywords
@@ -50,14 +50,46 @@ def test_equilibrium_phases_all():
 
 def test_equilibrium_phases_wrong_name():
     equi = keywords.EquilibriumPhases()
-    py.test.raises(NameError, equi.add_data_line, phase_name_aa='a')
+    pytest.raises(NameError, equi.add_data_line, phase_name_aa='a')
 
 def test_equilibrium_phases_required_missing():
     equi = keywords.EquilibriumPhases()
-    py.test.raises(NameError, equi.add_data_line, amount=1.0)
+    pytest.raises(NameError, equi.add_data_line, amount=1.0)
 
 def test_equilibrium_phases_exclusive():
     equi = keywords.EquilibriumPhases()
-    py.test.raises(NameError, equi.add_data_line, phase_name='Gibbsite(c)',
+    pytest.raises(NameError, equi.add_data_line, phase_name='Gibbsite(c)',
                    alternative_formula='KAlSi3O8', saturation_index=0.0,
                    alternative_phase='Gypsum')
+
+
+def test_equilibrium_phases_instances_are_independent():
+    first = keywords.EquilibriumPhases()
+    first.add_data_line(phase_name='Calcite', saturation_index=0.0, amount=1.0)
+    second = keywords.EquilibriumPhases()
+    assert str(second) == 'EQUILIBRIUM_PHASES 1'
+
+
+def test_equilibrium_phases_only_name():
+    equi = keywords.EquilibriumPhases()
+    equi.add_data_line(phase_name='Calcite')
+    assert str(equi) == 'EQUILIBRIUM_PHASES 1\n    Calcite'
+
+
+def test_equilibrium_phases_amount_without_saturation_index():
+    equi = keywords.EquilibriumPhases()
+    equi.add_data_line(phase_name='Calcite', amount=2.0)
+    assert str(equi) == 'EQUILIBRIUM_PHASES 1\n    Calcite 0.0 2.0'
+
+
+def test_equilibrium_phases_missing_name_is_reported_every_time():
+    equi = keywords.EquilibriumPhases()
+    for _ in range(2):
+        with pytest.raises(NameError, match='phase_name'):
+            equi.add_data_line(amount=1.0)
+
+
+def test_equilibrium_phases_prints_nothing(capsys):
+    equi = keywords.EquilibriumPhases()
+    equi.add_data_line(phase_name='Calcite')
+    assert capsys.readouterr().out == ''

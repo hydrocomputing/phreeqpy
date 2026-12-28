@@ -5,5 +5,5 @@ Each model with the name of the keyword has one
 class also with the name of the keyword.
 """
 
-from advection import Advection
-from equilibrium_phases import EquilibriumPhases
+from phreeqpy.input.keywords.advection import Advection
+from phreeqpy.input.keywords.equilibrium_phases import EquilibriumPhases

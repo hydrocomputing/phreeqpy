@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-import py.test
+import pytest
 
 from phreeqpy.input import datatypes
 
@@ -17,7 +17,7 @@ def test_positive_integer_right():
 
 def test_positive_integer_wrong():
     for value in [-1, 'a', 1.0, int(1e100)]:
-                  py.test.raises(ValueError, datatypes.PositiveInteger, value,
+                  pytest.raises(ValueError, datatypes.PositiveInteger, value,
                                  doc='', name='')
 
 
@@ -33,7 +33,7 @@ def test_positive_float_right():
 
 def test_positive_float_wrong():
      for value in [(1, 2), 'a', -1.0]:
-         py.test.raises(ValueError, datatypes.PositiveFloat, value, doc='',
+         pytest.raises(ValueError, datatypes.PositiveFloat, value, doc='',
                         name='')
 
 def test_number_range_right():
@@ -47,7 +47,7 @@ def test_number_range_right():
 
 def test_number_range_wrong():
      for value in [-1, 'a', '-1', '1 -2', '', ' ', '1 2 3', '1 2 4-8 5', 1.0]:
-         py.test.raises(ValueError, datatypes.NumberRange, value, doc='',
+         pytest.raises(ValueError, datatypes.NumberRange, value, doc='',
                         name='')
 
 
@@ -62,7 +62,7 @@ def test_cell_number_list_right():
 
 def test_cell_number_list_wrong():
      for value in [-1, 'a', '-1', '1 -2', '', ' ', 1.0]:
-         py.test.raises(ValueError, datatypes.CellNumberList, value, doc='',
+         pytest.raises(ValueError, datatypes.CellNumberList, value, doc='',
                         name='')
 
 
@@ -77,6 +77,6 @@ def test_bool_right():
 
 def test_cell_bool_wrong():
      for value in [0, 1, 'a', 1.0, []]:
-         py.test.raises(ValueError, datatypes.Bool, value, doc='',
+         pytest.raises(ValueError, datatypes.Bool, value, doc='',
                         name='')    
          

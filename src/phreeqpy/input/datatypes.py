@@ -9,6 +9,10 @@ These types are
 """
 
 
+# Largest value of a C int in PHREEQC.
+MAX_INTEGER = 2**31 - 1
+
+
 class DataType(object):
     """Parent class for all datatypes"""
 
@@ -36,7 +40,7 @@ class PositiveInteger(DataType):
 
     def __init__(self, value, doc, name):
         super(PositiveInteger, self).__init__(doc, name)
-        if not isinstance(value, int) or value < 0:
+        if not isinstance(value, int) or not 0 <= value <= MAX_INTEGER:
             raise ValueError(
                 'Excpected positive integer for "%s". %s found.' % (name, value)
             )
