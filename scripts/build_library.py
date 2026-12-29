@@ -137,8 +137,8 @@ def test_archive(path: Path, version: str) -> None:
                 library = archive.extract(library_name(version), directory)
             environment = directory / "environment"
             run("uv", "venv", "--python", sys.executable, environment)
-            scripts = "Scripts" if sys.platform == "win32" else "bin"
-            python = environment / scripts / "python"
+            windows = sys.platform == "win32"
+            python = environment / ("Scripts/python.exe" if windows else "bin/python")
             install = ("uv", "pip", "install", "--python", python)
             run(*install, "pytest")
             # Without `phreeqcrm`, the tests cannot use its library by mistake.
