@@ -1,0 +1,32 @@
+# Separate from CI, because GitHub does not always have a macOS machine. If this was
+# cancelled without running, run the same tasks on a Mac or start it again later.
+name: macOS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # One job for everything, so that one machine is enough.
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          environments: test test-py313 build
+      - run: pixi run --locked -e test test
+      - run: pixi run --locked -e test-py313 test
+      - run: pixi run --locked -e build package-test
