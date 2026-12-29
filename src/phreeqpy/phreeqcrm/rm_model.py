@@ -4,9 +4,10 @@ PhreeqcRM from Python.
 Based on `phreeqcrm`
 """
 
+from typing import ClassVar
+
 import numpy as np
 import pandas as pd
-
 import phreeqcrm
 
 
@@ -50,7 +51,6 @@ class RMVariable:
 
         Either scalar or 1d NumPy array.
         """
-        self.name
         if self._is_in_only:
             return None
         if self.is_pointable:
@@ -115,7 +115,7 @@ class RMVariables:
         try:
             return self[name]
         except NameError as err:
-            raise AttributeError(err.args[0])
+            raise AttributeError(err.args[0]) from err
 
     def __getitem__(self, name):
         if name not in self.names:
@@ -188,7 +188,7 @@ class Concentrations:
 class PhreeqcRMModel:
     """Wrapper around BMIPhreeqcRM."""
 
-    _exclude_from_molalities = ["Charge"]
+    _exclude_from_molalities: ClassVar[list] = ["Charge"]
 
     def __init__(self, yaml_file_name, auto_update=True):
         self.yaml_file_name = yaml_file_name
@@ -253,7 +253,8 @@ class PhreeqcRMModel:
         """
         init_concs = self._rm.InitialPhreeqc2Concentrations([solution_number])
         return {
-            name: float(value) for name, value in zip(self.component_names, init_concs)
+            name: float(value)
+            for name, value in zip(self.component_names, init_concs, strict=False)
         }
 
 
@@ -264,9 +265,7 @@ def _make_value_repr(obj, names):
             value = getattr(obj, name).value
         except AttributeError:
             value = getattr(obj, name)
-        if value is None:
-            values.append(value)
-        elif len(value.shape) == 0:
+        if value is None or len(value.shape) == 0:
             values.append(value)
         else:
             values.append(f"{value.shape}, {value.dtype}")

@@ -1,17 +1,15 @@
-# -*- coding: utf-8 -*-
-
 # pylint: disable-msg=R0903
 # EquilibriumPhases doesn't have any public methods.
-# pylint: disable-msg=W0232
-# EquilibriumPhases doesn't have an _init__ method either.
-# This is all intended.
+# This is intended.
 
 """Keyword EquilibriumPhases."""
 
-__all_ = ["EquilibriumPhases"]
-from phreeqpy.input.base import DataEntry, DataLine, Keyword
-from phreeqpy.input.datatypes import Bool, CellNumberList, Float, PositiveFloat, String
+from typing import ClassVar
 
+from phreeqpy.input.base import DataEntry, DataLine, Keyword
+from phreeqpy.input.datatypes import Float, PositiveFloat, String
+
+__all_ = ["EquilibriumPhases"]
 
 DOC = {
     "keyword": "EQUILIBRIUM_PHASES",
@@ -79,7 +77,7 @@ class EquilibriumPhases(Keyword):
 
     __phreeqpy_all_docs__ = DOC
     __doc__ = DOC["keyword_EQUILIBRIUM_PHASES"]
-    __phreeqpy_allowed_identifiers__ = []
+    __phreeqpy_allowed_identifiers__: ClassVar[list] = []
     __phreeqpy_has_number__ = True
     __phreeqpy_has_description__ = True
     phase_name = DataEntry(
@@ -104,4 +102,4 @@ class EquilibriumPhases(Keyword):
         "amount", ptype=PositiveFloat, doc=DOC["entry_amount"], default=10.0
     )
     line1 = DataLine(phase_name, [sat_index, [(alt_formula, alt_phase), [amount]]])
-    __phreeqpy_data_definition__ = [line1]
+    __phreeqpy_data_definition__: ClassVar[list] = [line1]

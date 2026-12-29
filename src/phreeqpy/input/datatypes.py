@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 # pylint: disable-msg=R0903
 # All datatypes don't have any public methods.
 
@@ -12,7 +10,7 @@ These types are
 MAX_INTEGER = 2**31 - 1
 
 
-class DataType(object):
+class DataType:
     """Parent class for all datatypes"""
 
     def __init__(self, doc, name):
@@ -38,11 +36,9 @@ class PositiveInteger(DataType):
     """Make sure value is a positive integer."""
 
     def __init__(self, value, doc, name):
-        super(PositiveInteger, self).__init__(doc, name)
+        super().__init__(doc, name)
         if not isinstance(value, int) or not 0 <= value <= MAX_INTEGER:
-            raise ValueError(
-                'Excpected positive integer for "%s". %s found.' % (name, value)
-            )
+            raise ValueError(f'Excpected positive integer for "{name}". {value} found.')
         self.value = value
         self.initialized = True
 
@@ -51,16 +47,14 @@ class PositiveFloat(DataType):
     """Make sure value is a positive float."""
 
     def __init__(self, value, doc, name):
-        super(PositiveFloat, self).__init__(doc, name)
+        super().__init__(doc, name)
         do_raise = False
         try:
             value = float(value)
         except TypeError:
             do_raise = True
         if do_raise or value < 0:
-            raise ValueError(
-                "Excpected positive float for %s. %s found." % (name, value)
-            )
+            raise ValueError(f"Excpected positive float for {name}. {value} found.")
         self.value = value
         self.initialized = True
 
@@ -69,11 +63,9 @@ class Float(DataType):
     """Make sure value is a positive float."""
 
     def __init__(self, value, doc, name):
-        super(Float, self).__init__(doc, name)
+        super().__init__(doc, name)
         if not isinstance(value, float):
-            raise ValueError(
-                "Excpected positive float for %s. %s found." % (name, value)
-            )
+            raise ValueError(f"Excpected positive float for {name}. {value} found.")
         self.value = value
         self.initialized = True
 
@@ -82,11 +74,11 @@ class NumberRange(DataType):
     """Make sure we got a range of numbers."""
 
     def __init__(self, value, doc, name):
-        super(NumberRange, self).__init__(doc, name)
+        super().__init__(doc, name)
         msg = (
             "Only a single positive integer or a string with a single"
             'positive integer or a string with a range in the form "3-6" is'
-            "allowed. Got %s." % value
+            f"allowed. Got {value}."
         )
         value = str(value)
         number_range = value.split()
@@ -94,16 +86,16 @@ class NumberRange(DataType):
             raise ValueError(msg)
         try:
             numbers = value.split("-")
-        except AttributeError:
-            raise ValueError(msg)
+        except AttributeError as err:
+            raise ValueError(msg) from err
         split_numbers = [int(number) for number in numbers]
         if len(split_numbers) > 1:
             start = int(split_numbers[0])
             end = int(split_numbers[1])
             if start >= end:
                 raise ValueError(
-                    ("Start value %d must be smaller than endvalue %d for %s.")
-                    % (start, end, name)
+                    f"Start value {start} must be smaller than "
+                    f"endvalue {end} for {name}."
                 )
         self.value = value
         self.initialized = True
@@ -113,11 +105,11 @@ class CellNumberList(DataType):
     """Make sure we got a lis of numbers and ranges."""
 
     def __init__(self, value, doc, name):
-        super(CellNumberList, self).__init__(doc, name)
+        super().__init__(doc, name)
         msg = (
             "Only a single positive integer or a string with a list of"
             "positive integers or a string with a list of ranges in the"
-            'form "3-6 9-12" is allowed. Got %s.' % value
+            f'form "3-6 9-12" is allowed. Got {value}.'
         )
         value = str(value)
         numbers = value.split()
@@ -132,10 +124,10 @@ class Bool(DataType):
     """Make sure we got True or False."""
 
     def __init__(self, value, doc, name):
-        super(Bool, self).__init__(doc, name)
+        super().__init__(doc, name)
         allowed = ["True", "False"]
         if str(value) not in allowed:
-            raise ValueError("%s must be either True or False" % name)
+            raise ValueError(f"{name} must be either True or False")
         self.value = value
         self.initialized = True
 
@@ -144,6 +136,6 @@ class String(DataType):
     """Make sure we got a string."""
 
     def __init__(self, value, doc, name):
-        super(String, self).__init__(doc, name)
+        super().__init__(doc, name)
         self.value = str(value)
         self.initialized = True

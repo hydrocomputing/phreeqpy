@@ -34,7 +34,7 @@ def test_add_error_reaches_phreeqc(phreeqc):
 
 
 def test_load_missing_database(phreeqc):
-    with pytest.raises(FileNotFoundError, match="missing.dat"):
+    with pytest.raises(FileNotFoundError, match=r"missing.dat"):
         phreeqc.load_database("missing.dat")
 
 

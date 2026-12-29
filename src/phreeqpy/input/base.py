@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 # pylint: disable-msg=R0903
 # Keyword and Identifier don't have any public methods.
 # This is intended.
@@ -11,6 +9,7 @@ with Python.
 import string
 import textwrap
 import types
+from typing import ClassVar
 
 from phreeqpy.input.datatypes import NumberRange
 
@@ -66,24 +65,24 @@ def add_data_line(self, **line):
     self.__phreeqpy_data_lines__.append("    " + clean_line)
 
 
-class Keyword(object):
+class Keyword:
     """Base class for all keywords.
 
     We allow only a few specified attributes.
     """
 
-    __phreeqpy_allowed_attr__ = [
+    __phreeqpy_allowed_attr__: ClassVar[list] = [
         "__phreeqpy_allowed_attr__",
         "__phreeqpy_has_number__",
         "__phreeqpy_has_description__",
         "__phreeqpy_data_lines__",
         "keyword",
     ]
-    __phreeqpy_allowed_identifiers__ = []
+    __phreeqpy_allowed_identifiers__: ClassVar[list] = []
     __phreeqpy_has_number__ = False
     __phreeqpy_has_description__ = False
-    __phreeqpy_data_definition__ = []
-    __phreeqpy_data_lines__ = []
+    __phreeqpy_data_definition__: ClassVar[list] = []
+    __phreeqpy_data_lines__: ClassVar[list] = []
 
     def __init__(self):
         # Each instance needs its own lists. `__setattr__` checks the first one.
@@ -124,14 +123,14 @@ class Keyword(object):
         """Build string with PHREEQC code."""
         code = self.keyword
         if self.__phreeqpy_has_number__:
-            code += " %s" % self.number
+            code += f" {self.number}"
         if self.__phreeqpy_has_description__:
-            code += (" %s" % self.description).rstrip()
+            code += f" {self.description}".rstrip()
         code = [code]
         for name in self.__phreeqpy_allowed_identifiers__:
             # PHREEQC has its own defaults and keeps earlier settings.
             if hasattr(self, "_" + name):
-                code.append("    -%s %s" % (name, getattr(self, name)))
+                code.append(f"    -{name} {getattr(self, name)}")
         for line in self.__phreeqpy_data_lines__:
             code.append(line)
         return "\n".join(code)
@@ -141,10 +140,9 @@ class Keyword(object):
         if name not in self.__phreeqpy_allowed_attr__:
             allowed_names = "\n".join(self.__phreeqpy_allowed_identifiers__)
             raise NameError(
-                'The identifier "%s" is not allowed.\n'
-                % name
-                + "Only the following identifiers are allowed:\n"
-                "%s" % allowed_names
+                f'The identifier "{name}" is not allowed.\n'
+                "Only the following identifiers are allowed:\n"
+                f"{allowed_names}"
             )
         if name == "number":
             NumberRange(value, "", name)
@@ -153,7 +151,7 @@ class Keyword(object):
         object.__setattr__(self, name, value)
 
 
-class Identifier(object):
+class Identifier:
     """Base class for all identifiers."""
 
     def __init__(self, name, ptype, doc=None, default=None):
@@ -178,7 +176,7 @@ class Identifier(object):
         return self.__doc__
 
 
-class DataEntry(object):
+class DataEntry:
     def __init__(self, name, ptype, doc, default):
         self.name = name
         self.ptype = ptype
@@ -192,7 +190,7 @@ class DataEntry(object):
         return self.__str__()
 
 
-class DataLine(object):
+class DataLine:
     """Definition of one line of data.
 
     Entries in lists are optional. Only one entry of a tuple can be used.
@@ -231,7 +229,7 @@ class DataLine(object):
         for name in line:
             if name not in self.names:
                 raise NameError(
-                    'Name "%s" is not allowed.\n' % name
+                    f'Name "{name}" is not allowed.\n'
                     + "Allowed are only the following names:\n"
                     + "\n".join(self.names)
                 )
@@ -243,7 +241,8 @@ class DataLine(object):
         for pair in self.exclusive:
             if pair[0] in line and pair[1] in line:
                 raise NameError(
-                    'Only "%s" or "%s" can be used at a time.' % pair + " Both found."
+                    f'Only "{pair[0]}" or "{pair[1]}" can be used at a time. '
+                    "Both found."
                 )
         # PHREEQC reads by position. Therefore, entries left out before the
         # last given one need their default value.

@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
-
+import helpers
 import pytest
 
-import helpers
 from phreeqpy.input import keywords
 
 
@@ -59,24 +57,25 @@ def test_equilibrium_phases_all():
 
 def test_equilibrium_phases_wrong_name():
     equi = keywords.EquilibriumPhases()
-    pytest.raises(NameError, equi.add_data_line, phase_name_aa="a")
+    with pytest.raises(NameError):
+        equi.add_data_line(phase_name_aa="a")
 
 
 def test_equilibrium_phases_required_missing():
     equi = keywords.EquilibriumPhases()
-    pytest.raises(NameError, equi.add_data_line, amount=1.0)
+    with pytest.raises(NameError):
+        equi.add_data_line(amount=1.0)
 
 
 def test_equilibrium_phases_exclusive():
     equi = keywords.EquilibriumPhases()
-    pytest.raises(
-        NameError,
-        equi.add_data_line,
-        phase_name="Gibbsite(c)",
-        alternative_formula="KAlSi3O8",
-        saturation_index=0.0,
-        alternative_phase="Gypsum",
-    )
+    with pytest.raises(NameError):
+        equi.add_data_line(
+            phase_name="Gibbsite(c)",
+            alternative_formula="KAlSi3O8",
+            saturation_index=0.0,
+            alternative_phase="Gypsum",
+        )
 
 
 def test_equilibrium_phases_instances_are_independent():

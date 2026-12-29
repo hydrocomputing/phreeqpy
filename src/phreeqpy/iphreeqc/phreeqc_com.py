@@ -5,7 +5,7 @@ Make it exchangeable with ctypes interface.
 """
 
 
-class IPhreeqc(object):
+class IPhreeqc:
     """
     Wrapper for IPhreeqc COM server.
 
@@ -41,7 +41,7 @@ class IPhreeqc(object):
                 "Return all component names.",
             ),
         ]
-        for name, com_obj, doc in method_mapping:
+        for name, com_obj, _doc in method_mapping:
             setattr(self, name, com_obj)
 
     @property

@@ -1,21 +1,19 @@
-# -*- coding: utf-8 -*-
-
 # pylint: disable-msg=R0903
 # Advection doesn't have any public methods.
-# pylint: disable-msg=W0232
-# Advection doesn't have an _init__ method either.
-# This is also intended.
+# This is intended.
 
 """Keyword ADVECTION."""
 
 __all__ = ["Advection"]
 
+from typing import ClassVar
+
 from phreeqpy.input.base import Identifier, Keyword
 from phreeqpy.input.datatypes import (
     Bool,
     CellNumberList,
-    PositiveInteger,
     PositiveFloat,
+    PositiveInteger,
 )
 
 DOC = {
@@ -127,7 +125,7 @@ class Advection(Keyword):
 
     __phreeqpy_all_docs__ = DOC
     __doc__ = DOC["keyword_ADVECTION"]
-    __phreeqpy_allowed_identifiers__ = [
+    __phreeqpy_allowed_identifiers__: ClassVar[list] = [
         "cells",
         "shifts",
         "time_step",

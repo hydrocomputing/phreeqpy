@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
-
+import helpers
 import pytest
 
-import helpers
 from phreeqpy.input import keywords
 
 
@@ -34,7 +32,8 @@ def test_advection_all():
 
 def test_advection_wrong_identifier():
     adv = keywords.Advection()
-    pytest.raises(NameError, setattr, adv, "wrong", 5)
+    with pytest.raises(NameError):
+        adv.wrong = 5
 
 
 def test_advection_instances_are_independent():

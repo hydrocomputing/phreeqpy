@@ -1,0 +1,3 @@
+#!/bin/sh
+# Activated by `pixi run setup`. Ruff's version comes from pixi.lock.
+exec pixi run --locked --environment lint lint

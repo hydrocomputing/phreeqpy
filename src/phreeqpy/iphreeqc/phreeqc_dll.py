@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-*
-
 """
 Access PHREEQC-DLL via ctypes.
 
@@ -10,9 +8,10 @@ import ctypes
 import errno
 import os
 import sys
+from pathlib import Path
 
 
-class IPhreeqc(object):
+class IPhreeqc:
     """Wrapper for the IPhreeqc DLL."""
 
     # All methods in `method_mapping` are added dynamically.
@@ -41,7 +40,7 @@ class IPhreeqc(object):
                 elif machine in ["arm64", "aarch64"]:
                     dll_name = "phreeqc3/linux_arm_libiphreeqc-3.7.3.so"
                 else:
-                    msg = "Processor {machine} not supported".format(machine=machine)
+                    msg = f"Processor {machine} not supported"
                     raise NotImplementedError(msg)
             elif sys.platform == "darwin":
                 machine = os.uname()[-1]
@@ -50,14 +49,12 @@ class IPhreeqc(object):
                 elif machine == "arm64":
                     dll_name = "phreeqc3/libiphreeqc-3.7.3-m1.dylib"
                 else:
-                    msg = "Processor {machine} not supported".format(machine=machine)
+                    msg = f"Processor {machine} not supported"
                     raise NotImplementedError(msg)
             else:
-                msg = "Platform {platform} is not supported.".format(
-                    platform=sys.platform
-                )
+                msg = f"Platform {sys.platform} is not supported."
                 raise NotImplementedError(msg)
-            dll_path = os.path.join(os.path.dirname(__file__), dll_name)
+            dll_path = str(Path(__file__).parent / dll_name)
         phreeqc = ctypes.cdll.LoadLibrary(dll_path)
         c_int = ctypes.c_int
         method_mapping = [
@@ -173,7 +170,7 @@ class IPhreeqc(object):
     def raise_string_error(self, errors):
         """Raise an exception with message from IPhreeqc error."""
         if errors > 1:
-            msg = "%s errors occured.\n" % errors
+            msg = f"{errors} errors occured.\n"
         elif errors == 1:
             msg = "An error occured.\n"
         else:
@@ -231,7 +228,7 @@ class IPhreeqc(object):
         """Get one component."""
         component = self._get_component(self.id_, index).decode("utf-8")
         if not component:
-            raise IndexError("No component for index %s" % index)
+            raise IndexError(f"No component for index {index}")
         return component
 
     @property
@@ -325,7 +322,7 @@ class IPhreeqc(object):
         errors = self._load_database(self.id_, database_name.encode("utf-8"))
         self.phc_database_error_count = errors
         if errors != 0:
-            if not os.path.isfile(database_name):
+            if not Path(database_name).is_file():
                 raise FileNotFoundError(
                     errno.ENOENT, os.strerror(errno.ENOENT), database_name
                 )

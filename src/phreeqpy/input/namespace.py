@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 # pylint: disable-msg=W0622
 # We want help to have the same as the builtin function.
 # pylint: disable-msg=C0103
@@ -19,7 +17,7 @@ from phreeqpy.input.keywords.advection import Advection
 from phreeqpy.input.keywords.equilibrium_phases import EquilibriumPhases
 
 
-class Keywords(object):
+class Keywords:
     """Manage how the user can access keywords."""
 
     def __init__(self):

@@ -17,3 +17,12 @@ def test_all_modules_can_be_imported():
     assert "phreeqpy.iphreeqc.phreeqc_com" in names
     for name in names:
         importlib.import_module(name)
+
+
+def test_public_names_of_input():
+    from phreeqpy.input import phreeqpy_help
+    from phreeqpy.input.keywords import Advection, EquilibriumPhases
+
+    assert callable(phreeqpy_help)
+    assert Advection.__name__ == "Advection"
+    assert EquilibriumPhases.__name__ == "EquilibriumPhases"
