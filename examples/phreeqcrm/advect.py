@@ -18,7 +18,7 @@ def run_model(file_name):
     """Run advection model."""
     model = PhreeqcRMModel(file_name)
     model.update()
-    bc_conc = model._rm.InitialPhreeqc2Concentrations([0])
+    bc_conc = model.rm.InitialPhreeqc2Concentrations([0])
     nsteps = 100
     molalities = {'Na': [], 'Cl': [], 'K': [], 'Ca': []}
     pore_volumes = []

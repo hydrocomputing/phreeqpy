@@ -4,6 +4,7 @@ PhreeqcRM from Python.
 Based on `phreeqcrm`
 """
 
+import os
 from typing import ClassVar
 
 import numpy as np
@@ -192,20 +193,17 @@ class PhreeqcRMModel:
 
     def __init__(self, yaml_file_name, auto_update=True):
         self.yaml_file_name = yaml_file_name
-        self._rm = BMIPhreeqcRM()
-        self._rm.initialize(yaml_file_name)
-        self.rm_variables = RMVariables(self._rm)
-        self.component_names = self._rm.GetComponents()
-        assert len(self.component_names) == self._rm.get_value_ptr("ComponentCount")[0]
-        self._molality_names = set(
+        self.rm = BMIPhreeqcRM()
+        self.rm.initialize(os.fspath(yaml_file_name))
+        self.rm_variables = RMVariables(self.rm)
+        self.component_names = self.rm.GetComponents()
+        assert len(self.component_names) == self.rm.get_value_ptr("ComponentCount")[0]
+        self._molality_names = [
             name
             for name in self.component_names
             if name not in self._exclude_from_molalities
-        )
-        self.number_of_cells = self._rm.get_value_ptr("GridCellCount")[0]
-        self._molalities = {
-            name: np.empty(self.number_of_cells) for name in self._molality_names
-        }
+        ]
+        self.number_of_cells = self.rm.get_value_ptr("GridCellCount")[0]
         self.concentrations = Concentrations(self)
         if auto_update:
             self.update()
@@ -214,11 +212,16 @@ class PhreeqcRMModel:
         return f"{self.__class__.__name__}({self.yaml_file_name!r})"
 
     @property
+    def _rm(self):
+        # The former name of `rm`, still used by rtmf6
+        return self.rm
+
+    @property
     def molalities(self):
         """All molalities as pandas DataFrame."""
-        for name in self._molality_names:
-            self.get_molality(name)
-        return pd.DataFrame(self._molalities)
+        return pd.DataFrame(
+            {name: self.get_molality(name) for name in self._molality_names}
+        )
 
     def get_molality(self, component_name):
         """Get one molality."""
@@ -231,18 +234,18 @@ class PhreeqcRMModel:
                 ]
             )
             raise NameError(msg)
-        return self._rm.get_value(
+        return self.rm.get_value(
             f"solution_total_molality_{component_name}",
-            self._molalities[component_name],
+            np.empty(self.number_of_cells),
         )
 
     def update(self):
         """Run one time step."""
-        self._rm.update()
+        self.rm.update()
 
     def write_conc_back(self):
         """Write modified concentration back."""
-        self._rm.set_value("Concentrations", self.concentrations.values_1d)
+        self.rm.set_value("Concentrations", self.concentrations.values_1d)
 
     def get_initial_concentrations(self, solution_number):
         """
@@ -251,7 +254,12 @@ class PhreeqcRMModel:
         Returns dictionary with concentration names as keys and concentration
         values as values. Solutions are defined in the file `*.pqi`.
         """
-        init_concs = self._rm.InitialPhreeqc2Concentrations([solution_number])
+        init_concs = self.rm.InitialPhreeqc2Concentrations([solution_number])
+        # For an unknown solution, PhreeqcRM returns NaN, but for a negative number
+        # the concentrations of another solution.
+        if solution_number < 0 or np.isnan(init_concs).any():
+            msg = f"solution {solution_number} is not defined"
+            raise ValueError(msg)
         return {
             name: float(value)
             for name, value in zip(self.component_names, init_concs, strict=False)
