@@ -47,6 +47,28 @@ pixi run format
 
 GitHub runs the same checks for every pull request.
 
+## Building IPhreeqc libraries
+
+`phreeqpy download` offers libraries that are built with
+`scripts/build_library.py`. It downloads the source of IPhreeqc, compiles it for your
+computer, and runs tests with the new library. You need a C++ compiler:
+
+```shell
+pixi run -e build uv run scripts/build_library.py 3.9.0
+```
+
+The zip file is in `build/libraries`. Maintainers build the libraries for all
+platforms on GitHub and download them into one directory per platform:
+
+```shell
+gh workflow run libraries.yml -f version=3.9.0
+gh run list --workflow libraries.yml
+gh run download <run> --dir <directory>
+```
+
+To add a version, add its source archive to `SOURCES` in the script and the version
+to `options` in `.github/workflows/libraries.yml`.
+
 ## Versions
 
 Released versions are tagged `v<version>`, for example `v0.6.2`. The version
