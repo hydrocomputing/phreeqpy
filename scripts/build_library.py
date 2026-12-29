@@ -128,7 +128,7 @@ def make_archive(library: Path, version: str) -> Path:
 def test_archive(path: Path, version: str) -> None:
     """Run the tests of PhreeqPy with the library in a zip file.
 
-    Deletes the zip file and raises `BuildError` if they fail.
+    Raises `BuildError` if they fail. Without passed tests, the zip file is deleted.
     """
     try:
         with tempfile.TemporaryDirectory() as name:
@@ -150,7 +150,7 @@ def test_archive(path: Path, version: str) -> None:
                 PHREEQPY_TEST_LIBRARY=library,
                 PHREEQPY_TEST_VERSION=version,
             )
-    except BuildError:
+    except BaseException:
         path.unlink()
         raise
 
@@ -161,7 +161,8 @@ def main() -> None:
     parser.add_argument("version", help=f"one of {', '.join(SOURCES)}")
     version = parser.parse_args().version
     try:
-        with tempfile.TemporaryDirectory() as directory:
+        # On Windows, processes of the compiler can still use the directory.
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
             path = make_archive(build(version, Path(directory).resolve()), version)
         test_archive(path, version)
     except BuildError as err:

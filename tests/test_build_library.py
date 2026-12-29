@@ -22,6 +22,23 @@ def test_source_is_checked(monkeypatch):
 
 
 @pytest.mark.parametrize(
+    "error", [build_library.BuildError, FileNotFoundError, KeyboardInterrupt]
+)
+def test_untested_archive_is_deleted(tmp_path, monkeypatch, error):
+    def run(*args, **variables):
+        raise error
+
+    monkeypatch.setattr(build_library, "OUTPUT", tmp_path / "libraries")
+    monkeypatch.setattr(build_library, "run", run)
+    compiled = tmp_path / "compiled"
+    compiled.write_bytes(b"library")
+    path = build_library.make_archive(compiled, "3.9.0")
+    with pytest.raises(error):
+        build_library.test_archive(path, "3.9.0")
+    assert not path.exists()
+
+
+@pytest.mark.parametrize(
     ("system", "name"),
     [
         ("win32", "IPhreeqc-3.9.0.dll"),

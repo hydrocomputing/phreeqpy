@@ -10,7 +10,14 @@ on:
         type: choice
         options: ["3.9.0", "3.8.6"]
   pull_request:
-    paths: [scripts/build_library.py, .github/workflows/libraries.yml]
+    paths:
+      - .github/workflows/libraries.yml
+      - scripts/build_library.py
+      # The tests that the script runs
+      - tests/conftest.py
+      - tests/test_built_library.py
+      - tests/test_databases.py
+      - tests/test_iphreeqc.py
 
 permissions:
   contents: read
