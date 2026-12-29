@@ -29,6 +29,9 @@ dependencies = [
     "pywin32; os_name == 'nt'",
 ]
 
+[project.scripts]
+phreeqpy = "phreeqpy.cli:main"
+
 [project.urls]
 Homepage = "https://www.phreeqpy.com/"
 Source = "https://github.com/hydrocomputing/phreeqpy"
