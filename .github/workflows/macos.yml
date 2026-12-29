@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - uses: prefix-dev/setup-pixi@v0.11.4
         with:
-          environments: test test-py313 build
+          environments: test test-py311 build
       - run: pixi run --locked -e test test
-      - run: pixi run --locked -e test-py313 test
+      - run: pixi run --locked -e test-py311 test
       - run: pixi run --locked -e build package-test

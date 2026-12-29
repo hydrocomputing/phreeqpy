@@ -1,6 +1,6 @@
 [project]
 name = "phreeqpy"
-version = "0.7.0"
+version = "0.7.1"
 description = "Python tools for PHREEQC"
 readme = "README.md"
 authors = [
@@ -8,7 +8,7 @@ authors = [
 ]
 license = "BSD-3-Clause"
 license-files = ["AUTHORS", "LICENSE", "NOTICE-PHREEQC"]
-requires-python = ">=3.13"
+requires-python = ">=3.11"
 keywords = ["PHREEQC", "hydrogeochemistry", "modeling", "modeling coupling"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -85,10 +85,10 @@ default-environment = "test"
 phreeqcrm = "*"
 
 # Other supported Python versions, keep in line with `requires-python`
-[tool.pixi.feature.py313.dependencies]
-python = "3.13.*"
+[tool.pixi.feature.py311.dependencies]
+python = "3.11.*"
 
-[tool.pixi.feature.py313.pypi-dependencies]
+[tool.pixi.feature.py311.pypi-dependencies]
 phreeqpy = { path = ".", editable = true }
 
 # Linting
@@ -179,7 +179,7 @@ depends-on = ["tag-check"]
 [tool.pixi.environments]
 default = { solve-group = "default" }
 test = { features = ["test", "conda-phreeqcrm"], solve-group = "default" }
-test-py313 = { features = ["test", "py313"], no-default-feature = true }
+test-py311 = { features = ["test", "py311"], no-default-feature = true }
 lint = { features = ["lint"], no-default-feature = true }
 pylint = { features = ["pylint"], solve-group = "default" }
 lab = { features = ["lab"], solve-group = "default" }

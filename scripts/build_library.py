@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.13"
+# requires-python = ">=3.11"
 # dependencies = ["cmake>=4.2", "ninja"]
 # ///
 """Build the IPhreeqc library of a version for the platform this runs on.

@@ -31,11 +31,11 @@ each commit:
 pixi run setup
 ```
 
-Run the tests with Python 3.14 and with 3.13, the oldest supported version:
+Run the tests with Python 3.14 and with 3.11, the oldest supported version:
 
 ```shell
 pixi run test
-pixi run -e test-py313 test
+pixi run -e test-py311 test
 ```
 
 Check the code with [Ruff](https://docs.astral.sh/ruff/), and fix and format it:

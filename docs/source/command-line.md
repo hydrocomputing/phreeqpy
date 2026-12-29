@@ -44,7 +44,7 @@ Shows which library and database are used, and in parentheses where this was set
 
 ```console
 $ phreeqpy info
-Package:   phreeqpy 0.7.0
+Package:   phreeqpy 0.7.1
 Python:    3.14.11 (/Users/me/project/.pixi/envs/default/bin/python)
 Platform:  osx-arm64
 Settings:  /Users/me/.phreeqpy/phreeqpy.toml (does not exist)
