@@ -314,17 +314,22 @@ class IPhreeqc:
         self._set_output_file_on(self.id_, 1)
 
     def load_database(self, database_name):
-        """Load a database with given file_name.
+        """Load a database from the file `database_name`, a string or a `Path`.
 
         Raises `FileNotFoundError` if there is no such file and
         `PhreeqcException` if there are errors in the database.
         """
-        errors = self._load_database(self.id_, database_name.encode("utf-8"))
+        if sys.platform == "win32":
+            # PHREEQC opens files with the ANSI code page.
+            encoded_name = os.fspath(database_name).encode("mbcs")
+        else:
+            encoded_name = os.fsencode(database_name)
+        errors = self._load_database(self.id_, encoded_name)
         self.phc_database_error_count = errors
         if errors != 0:
             if not Path(database_name).is_file():
                 raise FileNotFoundError(
-                    errno.ENOENT, os.strerror(errno.ENOENT), database_name
+                    errno.ENOENT, os.strerror(errno.ENOENT), str(database_name)
                 )
             self.raise_string_error(errors)
 

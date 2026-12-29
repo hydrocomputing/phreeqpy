@@ -37,6 +37,21 @@ def test_add_error_reaches_phreeqc(phreeqc):
     assert "my message" in phreeqc.get_error_string()
 
 
+def test_load_database_accepts_path(phreeqc):
+    phreeqc.load_database(Path(DATABASE))
+    phreeqc.run_string(PH_INPUT)
+    assert phreeqc.get_selected_output_array() == [["pH"], [7.0]]
+
+
+def test_load_database_from_path_with_umlaut(phreeqc, tmp_path):
+    path = tmp_path / "Müller" / "phreeqc.dat"
+    path.parent.mkdir()
+    path.write_bytes(Path(DATABASE).read_bytes())
+    phreeqc.load_database(str(path))
+    phreeqc.run_string(PH_INPUT)
+    assert phreeqc.get_selected_output_array() == [["pH"], [7.0]]
+
+
 def test_load_missing_database(phreeqc):
     with pytest.raises(FileNotFoundError, match=r"missing.dat"):
         phreeqc.load_database("missing.dat")

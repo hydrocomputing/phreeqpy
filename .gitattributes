@@ -1,5 +1,8 @@
 # Same line endings on all platforms
 * text=auto eol=lf
 
+# Unchanged files from the USGS
+src/phreeqpy/databases/*.dat -text
+
 # SCM syntax highlighting & preventing 3-way merges
 pixi.lock merge=binary linguist-language=YAML linguist-generated=true -diff
