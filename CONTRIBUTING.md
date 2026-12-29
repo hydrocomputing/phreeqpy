@@ -23,8 +23,9 @@ Please discuss larger changes in an issue before you start to work on them.
 ## Running the tests
 
 The only prerequisite is [Pixi](https://pixi.sh). The commands are the same on
-all platforms. Run this once in the root directory of the repository to check
-the code before each commit:
+Linux and Windows (64-bit Intel or AMD) and on macOS 15 or later (Apple silicon).
+Run this once in the root directory of the repository to check the code before
+each commit:
 
 ```shell
 pixi run setup
@@ -43,6 +44,8 @@ Check the code with [Ruff](https://docs.astral.sh/ruff/), and fix and format it:
 pixi run lint
 pixi run format
 ```
+
+GitHub runs the same checks for every pull request.
 
 ## Versions
 
