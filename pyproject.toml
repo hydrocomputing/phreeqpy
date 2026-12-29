@@ -34,6 +34,7 @@ phreeqpy = "phreeqpy.cli:main"
 
 [project.urls]
 Homepage = "https://www.phreeqpy.com/"
+Documentation = "https://phreeqpy.readthedocs.io/"
 Source = "https://github.com/hydrocomputing/phreeqpy"
 
 [build-system]
@@ -121,6 +122,22 @@ phreeqcrm = "*"
 cmd = "jupyter lab examples"
 description = "Run the examples"
 
+# Documentation
+# With phreeqcrm from conda-forge, for the same reason as in the feature `lab`
+[tool.pixi.feature.docs.dependencies]
+furo = "*"
+matplotlib = ">=3.10,<4"
+myst-nb = ">=1.4,<2"
+sphinx = "*"
+sphinx-autodoc-typehints = ">=3.17,<4"
+sphinx-copybutton = "*"
+sphinx-design = "*"
+
+[tool.pixi.feature.docs.tasks.docs-build]
+cmd = "sphinx-build -W --keep-going -b html source _build/html"
+cwd = "docs"
+description = "Build documentation"
+
 # Build
 [tool.pixi.feature.build.dependencies]
 uv = ">=0.14.0,<0.15"
@@ -166,6 +183,7 @@ test-py313 = { features = ["test", "py313"], no-default-feature = true }
 lint = { features = ["lint"], no-default-feature = true }
 pylint = { features = ["pylint"], solve-group = "default" }
 lab = { features = ["lab"], solve-group = "default" }
+docs = { features = ["docs", "conda-phreeqcrm"], solve-group = "default" }
 build = { features = ["build"], solve-group = "default" }
 
 [tool.pytest.ini_options]
@@ -177,14 +195,15 @@ branch = true
 source_pkgs = ["phreeqpy"]
 
 [tool.ruff]
-# Until the documentation is redone
-extend-exclude = ["doc", "examples"]
+# Written in the style of their time
+extend-exclude = ["examples"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "PTH", "ANN", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests*/**" = ["ANN"]
+"docs/**" = ["ANN"]
 # Without type hints so far. Remove an entry when its module is reworked.
 "src/phreeqpy/input/**" = ["ANN"]
 "src/phreeqpy/iphreeqc/phreeqc_com.py" = ["ANN"]

@@ -43,6 +43,17 @@ jobs:
           environments: ${{ matrix.environment }}
       - run: pixi run --locked -e ${{ matrix.environment }} test
 
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          environments: docs
+      - run: pixi run --locked -e docs docs-build
+
   package:
     strategy:
       fail-fast: false

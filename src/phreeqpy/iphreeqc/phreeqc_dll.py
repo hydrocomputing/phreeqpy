@@ -15,7 +15,7 @@ from phreeqpy.iphreeqc.library import find_library
 
 
 class IPhreeqc:
-    """Wrapper for the IPhreeqc DLL."""
+    """An instance of PHREEQC, accessed through an IPhreeqc library."""
 
     # All methods in `method_mapping` are added dynamically.
     # Therefore, pylint complains.
@@ -175,7 +175,7 @@ class IPhreeqc:
         raise PhreeqcException(msg + self.get_error_string())
 
     def accumulate_line(self, line):
-        """Put line in input buffer."""
+        """Add a line to the input buffer."""
         errors = self._accumulate_line(self.id_, line.encode("utf-8"))
         if errors != 0:
             self.raise_string_error(errors)
@@ -189,7 +189,7 @@ class IPhreeqc:
             self.phc_error_count = errors
 
     def add_warning(self, phc_warn_msg):
-        """Add an warning message to Phreeqc."""
+        """Add a warning message to Phreeqc."""
         errors = self._add_warning(self.id_, phc_warn_msg.encode("utf-8"))
         if errors < 0:
             self.raise_string_error(errors)
@@ -204,11 +204,14 @@ class IPhreeqc:
 
     @property
     def column_count(self):
-        """Get number of columns in selected output."""
+        """Number of columns in selected output."""
         return self._get_selected_output_column_count(self.id_)
 
     def create_iphreeqc(self):
-        """Create a IPhreeqc object."""
+        """Create an IPhreeqc instance and return its id.
+
+        Creating an object of this class already does this.
+        """
         error_code = self._create_iphreeqc(ctypes.c_void_p())
         if error_code < 0:
             self.raise_ipq_error(error_code)
@@ -222,7 +225,7 @@ class IPhreeqc:
             self.raise_ipq_error(error_code)
 
     def get_component(self, index):
-        """Get one component."""
+        """Return the name of one component."""
         component = self._get_component(self.id_, index).decode("utf-8")
         if not component:
             raise IndexError(f"No component for index {index}")
@@ -230,7 +233,7 @@ class IPhreeqc:
 
     @property
     def component_count(self):
-        """Return the number of components."""
+        """Number of components."""
         return self._get_component_count(self.id_)
 
     def get_component_list(self):
@@ -239,12 +242,15 @@ class IPhreeqc:
         return [get_component(index) for index in range(self.component_count)]
 
     def get_error_string(self):
-        """Retrieve the error messages."""
+        """Return the error messages of the last call."""
         # The message can quote input that is not UTF-8.
         return self._get_error_string(self.id_).decode("utf-8", errors="replace")
 
     def get_selected_output_value(self, row, col):
-        """Get one value from selected output at given row and column."""
+        """Return one value from selected output.
+
+        Rows and columns count from 0. Row 0 contains the headings.
+        """
         error_code = self._get_value(self.id_, row, col, self.var)
         if error_code != 0:
             self.raise_ipq_error(error_code)
@@ -263,7 +269,10 @@ class IPhreeqc:
         return val
 
     def get_selected_output_array(self):
-        """Get all values from selected output."""
+        """Return selected output as a list of rows.
+
+        The first row contains the headings.
+        """
         nrows = self.row_count
         ncols = self.column_count
         results = []
@@ -275,7 +284,10 @@ class IPhreeqc:
         return results
 
     def get_selected_output_row(self, row):
-        """Get all values for one from selected output."""
+        """Return one row of selected output as a list.
+
+        Row 0 contains the headings. Negative numbers count from the end.
+        """
         if row < 0:
             row = self.row_count + row
         ncols = self.column_count
@@ -285,7 +297,10 @@ class IPhreeqc:
         return results
 
     def get_selected_output_column(self, col):
-        """Get all values for one column from selected output."""
+        """Return one column of selected output as a list.
+
+        The first value is the heading. Negative numbers count from the end.
+        """
         if col < 0:
             col = self.column_count + col
         nrows = self.row_count
@@ -295,19 +310,19 @@ class IPhreeqc:
         return results
 
     def set_selected_output_file_off(self):
-        """Turn on writing to selected output file."""
+        """Turn off writing to the selected output file."""
         self._set_selected_output_file_on(self.id_, 0)
 
     def set_selected_output_file_on(self):
-        """Turn on writing to selected output file."""
+        """Turn on writing to the selected output file."""
         self._set_selected_output_file_on(self.id_, 1)
 
     def set_output_file_off(self):
-        """Turn on writing to selected output file."""
+        """Turn off writing to the output file."""
         self._set_output_file_on(self.id_, 0)
 
     def set_output_file_on(self):
-        """Turn on writing to selected output file."""
+        """Turn on writing to the output file."""
         self._set_output_file_on(self.id_, 1)
 
     def load_database(self, database_name):
@@ -350,11 +365,14 @@ class IPhreeqc:
 
     @property
     def row_count(self):
-        """Get number of rows in selected output."""
+        """Number of rows in selected output, including the headings."""
         return self._get_selected_output_row_count(self.id_)
 
     def run_string(self, cmd_string):
-        """Run PHREEQC input from string."""
+        """Run PHREEQC input from a string.
+
+        Raises `PhreeqcException` with the message of PHREEQC if there are errors.
+        """
         errors = self._run_string(self.id_, ctypes.c_char_p(cmd_string.encode("utf-8")))
         if errors != 0:
             self.raise_string_error(errors)
@@ -390,6 +408,6 @@ class VAR(ctypes.Structure):
 
 
 class PhreeqcException(Exception):
-    """Error in Phreeqc call."""
+    """PHREEQC reported an error."""
 
     pass

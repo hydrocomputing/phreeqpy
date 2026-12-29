@@ -9,7 +9,9 @@ class IPhreeqc:
     """
     Wrapper for IPhreeqc COM server.
 
-    Provides the same API as phreeqc_dll
+    It has the methods `load_database()`, `run_string()`,
+    `get_selected_output_value()`, `get_selected_output_array()`, and
+    `get_component_list()`, which work as in `phreeqc_dll`.
     """
 
     def __init__(self):

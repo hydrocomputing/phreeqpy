@@ -4,14 +4,6 @@ Using MODFIY we update the concentration on every
 time step. We shift by one cell per step.
 """
 
-from __future__ import print_function
-
-import sys
-
-# Simple Python 3 compatibility adjustment.
-if sys.version_info[0] == 2:
-    range = xrange
-
 import os
 import timeit
 

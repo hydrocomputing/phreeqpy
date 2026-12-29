@@ -13,14 +13,14 @@ import phreeqcrm
 
 
 class BMIPhreeqcRM(phreeqcrm.BMIPhreeqcRM):
-    """BMIPhreeqcRM."""
+    """The class `BMIPhreeqcRM` of the package `phreeqcrm` with a short `repr`."""
 
     def __repr__(self):
         return f"{self.__class__.__name__}()"
 
 
 class RMVariable:
-    """PhreeqcRM variable."""
+    """A variable of PhreeqcRM."""
 
     def __init__(
         self,
@@ -43,14 +43,14 @@ class RMVariable:
 
     @property
     def unit(self):
-        """Unit."""
+        """Unit of the value, such as `mol/L`."""
         return self._rm_inst.get_var_units(self.name)
 
     @property
     def value(self):
-        """Value.
+        """Current value, either a scalar or a 1d NumPy array.
 
-        Either scalar or 1d NumPy array.
+        It is `None` for variables that can only be set.
         """
         if self._is_in_only:
             return None
@@ -95,7 +95,11 @@ class RMVariable:
 
 
 class RMVariables:
-    """All PhreecRMvariables."""
+    """All variables of PhreeqcRM.
+
+    `rm_variables["Porosity"]` and `rm_variables.Porosity` return the same
+    `RMVariable`. The attribute `names` contains all names.
+    """
 
     def __init__(self, rm_inst):
         self._rm_inst = rm_inst
@@ -160,7 +164,13 @@ class RMVariables:
 
 
 class Concentrations:
-    """All concentrations."""
+    """Concentrations of all components in all cells.
+
+    `concentrations["Cl"]` is the array with the values of all cells for one
+    component, and `values_2d` the array for all components, one row for each.
+    Changing these arrays has no effect on the reactions until
+    `PhreeqcRMModel.write_conc_back()` is called.
+    """
 
     def __init__(self, model):
         self._model = model
@@ -179,7 +189,7 @@ class Concentrations:
         self.values_2d[self._indices[name]] = values
 
     def to_dataframe(self):
-        """Concentrations."""
+        """Return a data frame with one column for each component."""
         return pd.DataFrame(data=self.values_2d.T, columns=self._model.component_names)
 
     def _repr_html_(self):
@@ -187,7 +197,14 @@ class Concentrations:
 
 
 class PhreeqcRMModel:
-    """Wrapper around BMIPhreeqcRM."""
+    """A reaction model for many cells, calculated with PhreeqcRM.
+
+    `yaml_file_name` is a file with the settings of the model, as written by
+    `phreeqcrm.YAMLPhreeqcRM`. If `auto_update` is true, this already runs a first
+    time step.
+
+    The attribute `rm` offers all methods of PhreeqcRM.
+    """
 
     _exclude_from_molalities: ClassVar[list] = ["Charge"]
 
@@ -218,13 +235,21 @@ class PhreeqcRMModel:
 
     @property
     def molalities(self):
-        """All molalities as pandas DataFrame."""
+        """Molalities of all components in all cells as a data frame.
+
+        The same conditions as for `get_molality()` apply.
+        """
         return pd.DataFrame(
             {name: self.get_molality(name) for name in self._molality_names}
         )
 
     def get_molality(self, component_name):
-        """Get one molality."""
+        """Return the total molality of one component in all cells.
+
+        Call `update()` at least once before, and do not switch off `AddOutputVars`
+        or `SolutionTotalMolalities` in the YAML file. Otherwise, PhreeqcRM ends the
+        Python process.
+        """
         if component_name not in self._molality_names:
             msg = "\n".join(
                 [
@@ -240,19 +265,23 @@ class PhreeqcRMModel:
         )
 
     def update(self):
-        """Run one time step."""
+        """Run the reactions for one time step.
+
+        This replaces changed concentrations, unless `write_conc_back()` was called
+        before.
+        """
         self.rm.update()
 
     def write_conc_back(self):
-        """Write modified concentration back."""
+        """Use the changed `concentrations` in the next `update()`."""
         self.rm.set_value("Concentrations", self.concentrations.values_1d)
 
     def get_initial_concentrations(self, solution_number):
         """
-        Get initial concentrations.
+        Return the concentrations of a solution from the PHREEQC input.
 
-        Returns dictionary with concentration names as keys and concentration
-        values as values. Solutions are defined in the file `*.pqi`.
+        The result is a dictionary with the names of the components as keys.
+        Raises `ValueError` if the solution is not defined.
         """
         init_concs = self.rm.InitialPhreeqc2Concentrations([solution_number])
         # For an unknown solution, PhreeqcRM returns NaN, but for a negative number
