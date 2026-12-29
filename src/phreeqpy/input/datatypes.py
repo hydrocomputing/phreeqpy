@@ -8,7 +8,6 @@
 These types are
 """
 
-
 # Largest value of a C int in PHREEQC.
 MAX_INTEGER = 2**31 - 1
 
@@ -17,7 +16,7 @@ class DataType(object):
     """Parent class for all datatypes"""
 
     def __init__(self, doc, name):
-        object.__setattr__(self, 'initialized', False)
+        object.__setattr__(self, "initialized", False)
         self.__doc__ = doc
         self.__name__ = name
         self.value = None
@@ -31,7 +30,7 @@ class DataType(object):
 
     def __setattr__(self, name, value):
         if self.initialized:
-            raise AttributeError('No changes allowed after initialization.')
+            raise AttributeError("No changes allowed after initialization.")
         object.__setattr__(self, name, value)
 
 
@@ -60,7 +59,7 @@ class PositiveFloat(DataType):
             do_raise = True
         if do_raise or value < 0:
             raise ValueError(
-                'Excpected positive float for %s. %s found.' % (name, value)
+                "Excpected positive float for %s. %s found." % (name, value)
             )
         self.value = value
         self.initialized = True
@@ -73,7 +72,7 @@ class Float(DataType):
         super(Float, self).__init__(doc, name)
         if not isinstance(value, float):
             raise ValueError(
-                'Excpected positive float for %s. %s found.' % (name, value)
+                "Excpected positive float for %s. %s found." % (name, value)
             )
         self.value = value
         self.initialized = True
@@ -85,16 +84,16 @@ class NumberRange(DataType):
     def __init__(self, value, doc, name):
         super(NumberRange, self).__init__(doc, name)
         msg = (
-            'Only a single positive integer or a string with a single'
+            "Only a single positive integer or a string with a single"
             'positive integer or a string with a range in the form "3-6" is'
-            'allowed. Got %s.' % value
+            "allowed. Got %s." % value
         )
         value = str(value)
         number_range = value.split()
         if len(number_range) != 1:
             raise ValueError(msg)
         try:
-            numbers = value.split('-')
+            numbers = value.split("-")
         except AttributeError:
             raise ValueError(msg)
         split_numbers = [int(number) for number in numbers]
@@ -103,10 +102,7 @@ class NumberRange(DataType):
             end = int(split_numbers[1])
             if start >= end:
                 raise ValueError(
-                    (
-                        'Start value %d must be smaller than end'
-                        'value %d for %s.'
-                    )
+                    ("Start value %d must be smaller than endvalue %d for %s.")
                     % (start, end, name)
                 )
         self.value = value
@@ -119,8 +115,8 @@ class CellNumberList(DataType):
     def __init__(self, value, doc, name):
         super(CellNumberList, self).__init__(doc, name)
         msg = (
-            'Only a single positive integer or a string with a list of'
-            'positive integers or a string with a list of ranges in the'
+            "Only a single positive integer or a string with a list of"
+            "positive integers or a string with a list of ranges in the"
             'form "3-6 9-12" is allowed. Got %s.' % value
         )
         value = str(value)
@@ -137,9 +133,9 @@ class Bool(DataType):
 
     def __init__(self, value, doc, name):
         super(Bool, self).__init__(doc, name)
-        allowed = ['True', 'False']
+        allowed = ["True", "False"]
         if str(value) not in allowed:
-            raise ValueError('%s must be either True or False' % name)
+            raise ValueError("%s must be either True or False" % name)
         self.value = value
         self.initialized = True
 

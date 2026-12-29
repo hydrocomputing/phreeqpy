@@ -32,32 +32,28 @@ class IPhreeqc(object):
         library.
         """
         if not dll_path:
-            if sys.platform == 'win32':
-                dll_name = 'phreeqc3/IPhreeqc-3.7.3.dll'
-            elif sys.platform.startswith('linux'):
+            if sys.platform == "win32":
+                dll_name = "phreeqc3/IPhreeqc-3.7.3.dll"
+            elif sys.platform.startswith("linux"):
                 machine = os.uname()[-1]
-                if machine == 'x86_64':
-                    dll_name = 'phreeqc3/libiphreeqc-3.7.3.so'
-                elif machine in ['arm64', 'aarch64']:
-                    dll_name = 'phreeqc3/linux_arm_libiphreeqc-3.7.3.so'
+                if machine == "x86_64":
+                    dll_name = "phreeqc3/libiphreeqc-3.7.3.so"
+                elif machine in ["arm64", "aarch64"]:
+                    dll_name = "phreeqc3/linux_arm_libiphreeqc-3.7.3.so"
                 else:
-                    msg = 'Processor {machine} not supported'.format(
-                        machine=machine
-                    )
+                    msg = "Processor {machine} not supported".format(machine=machine)
                     raise NotImplementedError(msg)
-            elif sys.platform == 'darwin':
+            elif sys.platform == "darwin":
                 machine = os.uname()[-1]
-                if machine == 'x86_64':
-                    dll_name = 'phreeqc3/libiphreeqc-3.7.3.dylib'
-                elif machine == 'arm64':
-                    dll_name = 'phreeqc3/libiphreeqc-3.7.3-m1.dylib'
+                if machine == "x86_64":
+                    dll_name = "phreeqc3/libiphreeqc-3.7.3.dylib"
+                elif machine == "arm64":
+                    dll_name = "phreeqc3/libiphreeqc-3.7.3-m1.dylib"
                 else:
-                    msg = 'Processor {machine} not supported'.format(
-                        machine=machine
-                    )
+                    msg = "Processor {machine} not supported".format(machine=machine)
                     raise NotImplementedError(msg)
             else:
-                msg = 'Platform {platform} is not supported.'.format(
+                msg = "Platform {platform} is not supported.".format(
                     platform=sys.platform
                 )
                 raise NotImplementedError(msg)
@@ -66,83 +62,83 @@ class IPhreeqc(object):
         c_int = ctypes.c_int
         method_mapping = [
             (
-                '_accumulate_line',
+                "_accumulate_line",
                 phreeqc.AccumulateLine,
                 [c_int, ctypes.c_char_p],
                 c_int,
             ),
-            ('_add_error', phreeqc.AddError, [c_int, ctypes.c_char_p], c_int),
+            ("_add_error", phreeqc.AddError, [c_int, ctypes.c_char_p], c_int),
             (
-                '_add_warning',
+                "_add_warning",
                 phreeqc.AddWarning,
                 [c_int, ctypes.c_char_p],
                 c_int,
             ),
             (
-                '_clear_accumlated_lines',
+                "_clear_accumlated_lines",
                 phreeqc.ClearAccumulatedLines,
                 [c_int],
                 c_int,
             ),
             (
-                '_create_iphreeqc',
+                "_create_iphreeqc",
                 phreeqc.CreateIPhreeqc,
                 [ctypes.c_void_p],
                 c_int,
             ),
-            ('_destroy_iphreeqc', phreeqc.DestroyIPhreeqc, [c_int], c_int),
+            ("_destroy_iphreeqc", phreeqc.DestroyIPhreeqc, [c_int], c_int),
             (
-                '_get_component',
+                "_get_component",
                 phreeqc.GetComponent,
                 [c_int, c_int],
                 ctypes.c_char_p,
             ),
-            ('_get_component_count', phreeqc.GetComponentCount, [c_int], c_int),
+            ("_get_component_count", phreeqc.GetComponentCount, [c_int], c_int),
             (
-                '_get_error_string',
+                "_get_error_string",
                 phreeqc.GetErrorString,
                 [c_int],
                 ctypes.c_char_p,
             ),
             (
-                '_get_selected_output_column_count',
+                "_get_selected_output_column_count",
                 phreeqc.GetSelectedOutputColumnCount,
                 [c_int],
                 c_int,
             ),
             (
-                '_get_selected_output_row_count',
+                "_get_selected_output_row_count",
                 phreeqc.GetSelectedOutputRowCount,
                 [c_int],
                 c_int,
             ),
             (
-                '_get_value',
+                "_get_value",
                 phreeqc.GetSelectedOutputValue,
                 [c_int, c_int, c_int, ctypes.POINTER(VAR)],
                 c_int,
             ),
             (
-                '_load_database',
+                "_load_database",
                 phreeqc.LoadDatabase,
                 [c_int, ctypes.c_char_p],
                 c_int,
             ),
             (
-                '_load_database_string',
+                "_load_database_string",
                 phreeqc.LoadDatabaseString,
                 [c_int, ctypes.c_char_p],
                 c_int,
             ),
-            ('_run_string', phreeqc.RunString, [c_int, ctypes.c_char_p], c_int),
+            ("_run_string", phreeqc.RunString, [c_int, ctypes.c_char_p], c_int),
             (
-                '_set_selected_output_file_on',
+                "_set_selected_output_file_on",
                 phreeqc.SetSelectedOutputFileOn,
                 [c_int, c_int],
                 c_int,
             ),
             (
-                '_set_output_file_on',
+                "_set_output_file_on",
                 phreeqc.SetOutputFileOn,
                 [c_int, c_int],
                 c_int,
@@ -162,13 +158,13 @@ class IPhreeqc(object):
     def raise_ipq_error(error_code):
         """There was an error, raise an exception."""
         error_types = {
-            0: 'ok',
-            -1: 'out of memory',
-            -2: 'bad value',
-            -3: 'invalid argument type',
-            -4: 'invalid row',
-            -5: 'invalid_column',
-            -6: 'invalid instance id',
+            0: "ok",
+            -1: "out of memory",
+            -2: "bad value",
+            -3: "invalid argument type",
+            -4: "invalid row",
+            -5: "invalid_column",
+            -6: "invalid instance id",
         }
         error_type = error_types[error_code]
         if error_type:
@@ -177,22 +173,22 @@ class IPhreeqc(object):
     def raise_string_error(self, errors):
         """Raise an exception with message from IPhreeqc error."""
         if errors > 1:
-            msg = '%s errors occured.\n' % errors
+            msg = "%s errors occured.\n" % errors
         elif errors == 1:
-            msg = 'An error occured.\n'
+            msg = "An error occured.\n"
         else:
-            msg = 'Wrong error number.'
+            msg = "Wrong error number."
         raise PhreeqcException(msg + self.get_error_string())
 
     def accumulate_line(self, line):
         """Put line in input buffer."""
-        errors = self._accumulate_line(self.id_, line.encode('utf-8'))
+        errors = self._accumulate_line(self.id_, line.encode("utf-8"))
         if errors != 0:
             self.raise_string_error(errors)
 
     def add_error(self, phc_error_msg):
         """Add an error message to Phreeqc."""
-        errors = self._add_error(self.id_, phc_error_msg.encode('utf-8'))
+        errors = self._add_error(self.id_, phc_error_msg.encode("utf-8"))
         if errors < 0:
             self.raise_string_error(errors)
         else:
@@ -200,7 +196,7 @@ class IPhreeqc(object):
 
     def add_warning(self, phc_warn_msg):
         """Add an warning message to Phreeqc."""
-        errors = self._add_warning(self.id_, phc_warn_msg.encode('utf-8'))
+        errors = self._add_warning(self.id_, phc_warn_msg.encode("utf-8"))
         if errors < 0:
             self.raise_string_error(errors)
         else:
@@ -233,9 +229,9 @@ class IPhreeqc(object):
 
     def get_component(self, index):
         """Get one component."""
-        component = self._get_component(self.id_, index).decode('utf-8')
+        component = self._get_component(self.id_, index).decode("utf-8")
         if not component:
-            raise IndexError('No component for index %s' % index)
+            raise IndexError("No component for index %s" % index)
         return component
 
     @property
@@ -251,9 +247,7 @@ class IPhreeqc(object):
     def get_error_string(self):
         """Retrieve the error messages."""
         # The message can quote input that is not UTF-8.
-        return self._get_error_string(self.id_).decode(
-            'utf-8', errors='replace'
-        )
+        return self._get_error_string(self.id_).decode("utf-8", errors="replace")
 
     def get_selected_output_value(self, row, col):
         """Get one value from selected output at given row and column."""
@@ -267,7 +261,7 @@ class IPhreeqc(object):
         elif type_ == 2:
             val = value.long_value
         elif type_ == 4:
-            val = value.string_value.decode('utf-8')
+            val = value.string_value.decode("utf-8")
         elif type_ == 0:
             val = None
         if type_ == 1:
@@ -328,7 +322,7 @@ class IPhreeqc(object):
         Raises `FileNotFoundError` if there is no such file and
         `PhreeqcException` if there are errors in the database.
         """
-        errors = self._load_database(self.id_, database_name.encode('utf-8'))
+        errors = self._load_database(self.id_, database_name.encode("utf-8"))
         self.phc_database_error_count = errors
         if errors != 0:
             if not os.path.isfile(database_name):
@@ -343,7 +337,7 @@ class IPhreeqc(object):
         Raises `PhreeqcException` if there are errors in the database.
         """
         errors = self._load_database_string(
-            self.id_, ctypes.c_char_p(input_string.encode('utf-8'))
+            self.id_, ctypes.c_char_p(input_string.encode("utf-8"))
         )
         self.phc_database_error_count = errors
         if errors != 0:
@@ -356,9 +350,7 @@ class IPhreeqc(object):
 
     def run_string(self, cmd_string):
         """Run PHREEQC input from string."""
-        errors = self._run_string(
-            self.id_, ctypes.c_char_p(cmd_string.encode('utf-8'))
-        )
+        errors = self._run_string(self.id_, ctypes.c_char_p(cmd_string.encode("utf-8")))
         if errors != 0:
             self.raise_string_error(errors)
 
@@ -373,10 +365,10 @@ class VARUNION(ctypes.Union):
     """
 
     _fields_ = [
-        ('long_value', ctypes.c_long),
-        ('double_value', ctypes.c_double),
-        ('string_value', ctypes.c_char_p),
-        ('error_code', ctypes.c_int),
+        ("long_value", ctypes.c_long),
+        ("double_value", ctypes.c_double),
+        ("string_value", ctypes.c_char_p),
+        ("error_code", ctypes.c_int),
     ]
 
 
@@ -389,7 +381,7 @@ class VAR(ctypes.Structure):
     See Var.h in PHREEQC source.
     """
 
-    _fields_ = [('type', ctypes.c_int), ('value', VARUNION)]
+    _fields_ = [("type", ctypes.c_int), ("value", VARUNION)]
 
 
 class PhreeqcException(Exception):

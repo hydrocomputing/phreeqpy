@@ -16,30 +16,29 @@ class IPhreeqc(object):
         """Connect with COM server."""
         from win32com.client import Dispatch
 
-        phreeqc = Dispatch('IPhreeqcCOM.Object')
+        phreeqc = Dispatch("IPhreeqcCOM.Object")
         self.phreeqc = phreeqc
         method_mapping = [
             (
-                'load_database',
+                "load_database",
                 phreeqc.LoadDatabase,
-                'Load a database with given file_name.',
+                "Load a database with given file_name.",
             ),
-            ('run_string', phreeqc.RunString, 'Run PHREEQC input from string.'),
+            ("run_string", phreeqc.RunString, "Run PHREEQC input from string."),
             (
-                'get_selected_output_value',
+                "get_selected_output_value",
                 phreeqc.GetSelectedOutputValue,
-                'Get one value from selected output at given row and'
-                ' column.',
+                "Get one value from selected output at given row and column.",
             ),
             (
-                'get_selected_output_array',
+                "get_selected_output_array",
                 phreeqc.GetSelectedOutputArray,
-                'Get all values from selected output.',
+                "Get all values from selected output.",
             ),
             (
-                'get_component_list',
+                "get_component_list",
                 phreeqc.GetComponentList,
-                'Return all component names.',
+                "Return all component names.",
             ),
         ]
         for name, com_obj, doc in method_mapping:

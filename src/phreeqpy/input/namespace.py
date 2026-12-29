@@ -23,8 +23,8 @@ class Keywords(object):
     """Manage how the user can access keywords."""
 
     def __init__(self):
-        self.keyword_list = ['Advection', 'EquilibriumPhases']
-        self.helpers = ['help', 'keyword_list']
+        self.keyword_list = ["Advection", "EquilibriumPhases"]
+        self.helpers = ["help", "keyword_list"]
         self.Advection = Advection
         self.EquilibriumPhases = EquilibriumPhases
 

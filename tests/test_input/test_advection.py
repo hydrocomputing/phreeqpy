@@ -5,6 +5,7 @@ import pytest
 import helpers
 from phreeqpy.input import keywords
 
+
 def test_advection_all():
     code = helpers.cut_code("""
     ADVECTION
@@ -22,18 +23,18 @@ def test_advection_all():
     adv.shifts = 30
     adv.time_step = 1e7
     adv.initial_time = 1.0
-    adv.print_cells = '1-3 5'
+    adv.print_cells = "1-3 5"
     adv.warnings = True
     adv.print_frequency = 5
-    adv.punch_cells = '3-5'
+    adv.punch_cells = "3-5"
     adv.punch_frequency = 5
-    helpers.show_code(code, adv, whitespace_fill='.')
+    helpers.show_code(code, adv, whitespace_fill=".")
     assert str(adv) == code
 
 
 def test_advection_wrong_identifier():
     adv = keywords.Advection()
-    pytest.raises(NameError, setattr, adv, 'wrong', 5)
+    pytest.raises(NameError, setattr, adv, "wrong", 5)
 
 
 def test_advection_instances_are_independent():
@@ -63,4 +64,4 @@ def test_advection_writes_only_given_identifiers():
     adv = keywords.Advection()
     adv.cells = 3
     adv.shifts = 2
-    assert str(adv) == 'ADVECTION\n    -cells 3\n    -shifts 2'
+    assert str(adv) == "ADVECTION\n    -cells 3\n    -shifts 2"
