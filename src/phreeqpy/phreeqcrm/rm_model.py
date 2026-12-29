@@ -193,19 +193,16 @@ class PhreeqcRMModel:
     def __init__(self, yaml_file_name, auto_update=True):
         self.yaml_file_name = yaml_file_name
         self.rm = BMIPhreeqcRM()
-        self.rm.initialize(yaml_file_name)
+        self.rm.initialize(str(yaml_file_name))
         self.rm_variables = RMVariables(self.rm)
         self.component_names = self.rm.GetComponents()
         assert len(self.component_names) == self.rm.get_value_ptr("ComponentCount")[0]
-        self._molality_names = set(
+        self._molality_names = [
             name
             for name in self.component_names
             if name not in self._exclude_from_molalities
-        )
+        ]
         self.number_of_cells = self.rm.get_value_ptr("GridCellCount")[0]
-        self._molalities = {
-            name: np.empty(self.number_of_cells) for name in self._molality_names
-        }
         self.concentrations = Concentrations(self)
         if auto_update:
             self.update()
@@ -221,9 +218,9 @@ class PhreeqcRMModel:
     @property
     def molalities(self):
         """All molalities as pandas DataFrame."""
-        for name in self._molality_names:
-            self.get_molality(name)
-        return pd.DataFrame(self._molalities)
+        return pd.DataFrame(
+            {name: self.get_molality(name) for name in self._molality_names}
+        )
 
     def get_molality(self, component_name):
         """Get one molality."""
@@ -238,7 +235,7 @@ class PhreeqcRMModel:
             raise NameError(msg)
         return self.rm.get_value(
             f"solution_total_molality_{component_name}",
-            self._molalities[component_name],
+            np.empty(self.number_of_cells),
         )
 
     def update(self):
@@ -257,6 +254,10 @@ class PhreeqcRMModel:
         values as values. Solutions are defined in the file `*.pqi`.
         """
         init_concs = self.rm.InitialPhreeqc2Concentrations([solution_number])
+        # PhreeqcRM does not raise an exception for an unknown solution.
+        if np.isnan(init_concs).any():
+            msg = f"solution {solution_number} is not defined"
+            raise ValueError(msg)
         return {
             name: float(value)
             for name, value in zip(self.component_names, init_concs, strict=False)

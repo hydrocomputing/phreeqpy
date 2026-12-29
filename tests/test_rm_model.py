@@ -54,10 +54,19 @@ def test_missing_yaml_file():
 
 def test_molalities(model):
     molalities = model.molalities
-    assert set(molalities.columns) == set(COMPONENTS) - {"Charge"}
+    assert tuple(molalities.columns) == ("H", "O", "Ca", "Cl", "K", "N", "Na")
     assert len(molalities) == 40
     for name, value in {"Na": 0.001, "K": 0.0002, "N": 0.0012}.items():
         assert molalities[name].to_numpy() == pytest.approx(value)
+
+
+def test_molality_is_a_copy(model):
+    before = model.get_molality("Cl")
+    model.concentrations["Cl"][:] = 0.5
+    model.write_conc_back()
+    model.update()
+    assert model.get_molality("Cl") == pytest.approx(0.5, rel=0.1)
+    assert before == pytest.approx(0)
 
 
 @pytest.mark.parametrize("name", ["Xx", "Charge"])
@@ -78,6 +87,18 @@ def test_initial_concentrations(model, number, expected):
     assert tuple(concentrations) == COMPONENTS
     for name, value in expected.items():
         assert concentrations[name] == pytest.approx(value, rel=1e-4)
+
+
+def test_undefined_solution(model):
+    with pytest.raises(ValueError, match="solution 99 is not defined"):
+        model.get_initial_concentrations(99)
+
+
+def test_path_as_yaml_file(model):
+    path = Path("ex11-advect.yaml")
+    other = PhreeqcRMModel(path)
+    assert other.number_of_cells == 40
+    assert other.yaml_file_name == path
 
 
 def test_concentrations_are_live(model):

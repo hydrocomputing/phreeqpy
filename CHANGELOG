@@ -31,6 +31,11 @@ Changes in version 0.7.0 (not released yet)
 * Add the package `phreeqpy-slim`. It contains the same code and databases as
   `phreeqpy` but installs no other package and has no IPhreeqc library.
 * `PhreeqcRMModel` has the public attribute `rm` for all methods of PhreeqcRM
+* `PhreeqcRMModel.get_molality()` returns a new array each time. Before, values
+  kept from earlier time steps changed with each call.
+* `PhreeqcRMModel.get_initial_concentrations()` raises a `ValueError` for a
+  solution that is not defined. Before, it returned NaN.
+* `PhreeqcRMModel` also accepts a `Path`
 * The COM server needs the package `pywin32`. `pip install phreeqpy` installs it
   on Windows, but the conda package does not.
 
