@@ -10,6 +10,9 @@ import os
 import sys
 from pathlib import Path
 
+from phreeqpy.databases import find_database
+from phreeqpy.iphreeqc.library import find_library
+
 
 class IPhreeqc:
     """Wrapper for the IPhreeqc DLL."""
@@ -17,45 +20,27 @@ class IPhreeqc:
     # All methods in `method_mapping` are added dynamically.
     # Therefore, pylint complains.
     # pylint: disable-msg=E1101
-    def __init__(self, dll_path=None):
+    def __init__(self, dll_path=None, auto_load_database=False):
         """
-        Connect to DLL and create IPhreeqc.
+        Load the IPhreeqc library and create an IPhreeqc instance.
 
-        The optional `dll_path` takes a path to the IPhreeqc shared library.
-        If not provided it tries to select an appropriate library.
-        Make sure you have the right library for your operating system.
-        You may download one from here:
-        ftp://brrftp.cr.usgs.gov/pub/charlton/iphreeqc/
+        The library is the first of these that is set:
 
-        See the PhreeqPy documentation for help on compiling a IPhreeqc shared
-        library.
+        1. the argument `dll_path`
+        2. the environment variable `PHREEQPY_DLL_PATH`
+        3. `dll_path` in the section `[iphreeqc]` of `~/.phreeqpy/phreeqpy.toml`
+        4. the default library, which is part of the package `phreeqcrm`
+
+        If `auto_load_database` is true, this also loads a database, the first of:
+
+        1. the environment variable `PHREEQPY_DATABASE_PATH`
+        2. `database_path` in the same section of this file
+        3. the included `phreeqc.dat`
+
+        Raises `FileNotFoundError` if a path that was set is not an existing file.
         """
-        if not dll_path:
-            if sys.platform == "win32":
-                dll_name = "phreeqc3/IPhreeqc-3.7.3.dll"
-            elif sys.platform.startswith("linux"):
-                machine = os.uname()[-1]
-                if machine == "x86_64":
-                    dll_name = "phreeqc3/libiphreeqc-3.7.3.so"
-                elif machine in ["arm64", "aarch64"]:
-                    dll_name = "phreeqc3/linux_arm_libiphreeqc-3.7.3.so"
-                else:
-                    msg = f"Processor {machine} not supported"
-                    raise NotImplementedError(msg)
-            elif sys.platform == "darwin":
-                machine = os.uname()[-1]
-                if machine == "x86_64":
-                    dll_name = "phreeqc3/libiphreeqc-3.7.3.dylib"
-                elif machine == "arm64":
-                    dll_name = "phreeqc3/libiphreeqc-3.7.3-m1.dylib"
-                else:
-                    msg = f"Processor {machine} not supported"
-                    raise NotImplementedError(msg)
-            else:
-                msg = f"Platform {sys.platform} is not supported."
-                raise NotImplementedError(msg)
-            dll_path = str(Path(__file__).parent / dll_name)
-        phreeqc = ctypes.cdll.LoadLibrary(dll_path)
+        library, _ = find_library(dll_path)
+        phreeqc = ctypes.cdll.LoadLibrary(str(library))
         c_int = ctypes.c_int
         method_mapping = [
             (
@@ -150,6 +135,9 @@ class IPhreeqc:
         self.phc_warning_count = 0
         self.phc_database_error_count = 0
         self.id_ = self.create_iphreeqc()
+        if auto_load_database:
+            database, _ = find_database()
+            self.load_database(database)
 
     @staticmethod
     def raise_ipq_error(error_code):

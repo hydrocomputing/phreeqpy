@@ -1,4 +1,3 @@
-from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
@@ -10,12 +9,9 @@ BAD_DATABASE = "SOLUTION_SPECIES\nfoo = bar\n"
 PH_INPUT = "SOLUTION 1\nSELECTED_OUTPUT\n    -reset false\n    -pH\nEND"
 
 
-# `phreeqcrm` does not promise to export the IPhreeqc functions, see ADR 0001.
-@pytest.fixture(params=["included", "phreeqcrm"])
-def phreeqc(request):
-    if request.param == "included":
-        return IPhreeqc()
-    return IPhreeqc(find_spec("phreeqcrm._phreeqcrm").origin)
+@pytest.fixture
+def phreeqc():
+    return IPhreeqc()
 
 
 def test_run_string(phreeqc):

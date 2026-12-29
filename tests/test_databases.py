@@ -1,5 +1,3 @@
-from importlib.util import find_spec
-
 import pytest
 
 from phreeqpy.config import config_path
@@ -41,7 +39,7 @@ def test_find_database_order(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("name", sorted(set(DATABASES) - set(ADDITIONS)))
 def test_database_loads(name):
-    phreeqc = IPhreeqc(find_spec("phreeqcrm._phreeqcrm").origin)
+    phreeqc = IPhreeqc()
     phreeqc.load_database(get_database_path(name))
     phreeqc.run_string(PH_INPUT)
     assert phreeqc.get_selected_output_array() == [["pH"], [7.0]]
@@ -49,7 +47,7 @@ def test_database_loads(name):
 
 @pytest.mark.parametrize("name", ADDITIONS)
 def test_concrete_databases(name):
-    phreeqc = IPhreeqc(find_spec("phreeqcrm._phreeqcrm").origin)
+    phreeqc = IPhreeqc()
     phreeqc.load_database(get_database_path(ADDITIONS[name]))
     phreeqc.run_string(get_database_path(name).read_text(encoding="latin-1"))
     phreeqc.run_string(PH_INPUT)

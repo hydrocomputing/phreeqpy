@@ -76,6 +76,10 @@ cmd = "pytest --cov --cov-report=term-missing"
 description = "Run the tests with branch coverage"
 default-environment = "test"
 
+# Only for Python 3.14, so that the tests cover the conda package and the PyPI wheel.
+[tool.pixi.feature.conda-phreeqcrm.dependencies]
+phreeqcrm = "*"
+
 # Other supported Python versions, keep in line with `requires-python`
 [tool.pixi.feature.py313.dependencies]
 python = "3.13.*"
@@ -132,7 +136,7 @@ description = "Build the packages, install them and import all modules"
 
 [tool.pixi.environments]
 default = { solve-group = "default" }
-test = { features = ["test"], solve-group = "default" }
+test = { features = ["test", "conda-phreeqcrm"], solve-group = "default" }
 test-py313 = { features = ["test", "py313"], no-default-feature = true }
 lint = { features = ["lint"], no-default-feature = true }
 pylint = { features = ["pylint"], solve-group = "default" }
