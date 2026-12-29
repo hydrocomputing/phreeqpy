@@ -92,6 +92,10 @@ def files_in(directory):
     }
 
 
+def test_docs_are_part_of_the_release():
+    assert release.has_docs(release.read_config())
+
+
 def test_build_uses_only_files_in_git(tmp_path, monkeypatch):
     sources = []
     monkeypatch.setattr(release, "DIST", tmp_path)

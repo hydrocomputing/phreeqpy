@@ -1,0 +1,17 @@
+version: 2
+
+build:
+  os: ubuntu-24.04
+  # Required by Read the Docs, but the build uses Python from the Pixi environment.
+  tools:
+    python: "3.14"
+  jobs:
+    create_environment:
+      - asdf plugin add pixi
+      - asdf install pixi latest
+      - asdf global pixi latest
+    install:
+      - pixi install --locked -e docs
+    build:
+      html:
+        - pixi run --locked -e docs sphinx-build -W --keep-going -b html docs/source $READTHEDOCS_OUTPUT/html

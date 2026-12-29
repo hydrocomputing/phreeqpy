@@ -20,9 +20,6 @@ docs/source/jupyter_execute/
 # pixi.lock is the only lock file
 uv.lock
 
-# Old documentation
-doc/_build/
-
 # PhreeqcRM intermediate files
 *.chem.txt
 *.log.txt

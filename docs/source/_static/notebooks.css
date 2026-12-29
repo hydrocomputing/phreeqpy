@@ -1,0 +1,20 @@
+/* Tables in notebook output, such as pandas data frames */
+.cell_output table.dataframe {
+  border: none;
+  border-collapse: collapse;
+  font-size: var(--font-size--small);
+}
+
+.cell_output table.dataframe :is(th, td) {
+  border: none;
+  padding: 0.25rem 0.75rem;
+  text-align: right;
+}
+
+.cell_output table.dataframe thead {
+  border-bottom: 1px solid var(--color-foreground-border);
+}
+
+.cell_output table.dataframe tbody tr:nth-child(odd) {
+  background: var(--color-background-secondary);
+}
