@@ -1,27 +1,14 @@
 # Databases
 
-PHREEQC needs a database with thermodynamic data. PhreeqPy contains the databases of
-IPhreeqc 3.9.0, unchanged. They come with the
+PHREEQC needs a database with thermodynamic data. `IPhreeqc(auto_load_database=True)`
+loads the included `phreeqc.dat`. You need this page only if you want another database.
+
+PhreeqPy contains the databases of IPhreeqc 3.9.0, unchanged. They come with the
 [notice of the USGS](https://github.com/hydrocomputing/phreeqpy/blob/main/NOTICE-PHREEQC).
 
-## Loading a database
+## Loading another database
 
-The simplest way is to load it when you create an instance:
-
-```python
-from phreeqpy.iphreeqc.phreeqc_dll import IPhreeqc
-
-phreeqc = IPhreeqc(auto_load_database=True)
-```
-
-This uses the first of these that is set:
-
-1. the environment variable `PHREEQPY_DATABASE_PATH`
-2. `database_path` in the [settings file](libraries.md#settings-file)
-3. the included `phreeqc.dat`
-
-To choose a database in Python, load it yourself. This works with the included
-databases and with your own files:
+Create the instance without `auto_load_database` and load the database yourself:
 
 ```python
 from phreeqpy.databases import get_database_path
@@ -31,7 +18,12 @@ phreeqc = IPhreeqc()
 phreeqc.load_database(get_database_path("wateq4f.dat"))
 ```
 
+For your own file, use its path instead: `phreeqc.load_database("/path/to/my.dat")`.
+
 Loading a database removes everything that was defined before, such as solutions.
+
+To make `auto_load_database=True` load another database in all your programs, see
+[Settings](settings.md).
 
 ## Included databases
 

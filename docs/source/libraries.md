@@ -1,55 +1,24 @@
-# Choosing an IPhreeqc library
+# Using another version of PHREEQC
 
-PhreeqPy calls PHREEQC through a compiled library, the IPhreeqc library. The package
-`phreeqpy` needs no setup: it uses the **default library**, which is part of the
-installed package `phreeqcrm`.
+PhreeqPy already contains PHREEQC: the **default library** from the installed package
+`phreeqcrm`. You need this page only if
 
-Choose a **custom library** if
+* you need a certain version of PHREEQC, for example to reproduce older results,
+* you changed the source code of PHREEQC, or
+* you use [PhreeqPy-Slim](slim.md), which has no default library.
 
-* you use PhreeqPy-Slim, which has no default library,
-* you need a certain version of PHREEQC, for example to reproduce older results, or
-* you changed the source code of PHREEQC.
+Then [download](#downloading-a-library) or [compile](#compiling-a-library) a library and
+give its full path to `IPhreeqc`:
 
-A custom library only affects `IPhreeqc`. [PhreeqcRM](phreeqcrm.ipynb) always uses
-`phreeqcrm`.
-
-## Setting the path
-
-PhreeqPy uses the first of these that is set:
-
-1. the argument `dll_path`:
-
-   ```python
-   phreeqc = IPhreeqc(dll_path="/path/to/libiphreeqc.so")
-   ```
-
-2. the environment variable `PHREEQPY_DLL_PATH`
-3. `dll_path` in the [settings file](#settings-file)
-4. the default library
-
-The path must be the full path of an existing file. If it is wrong, you get a
-`FileNotFoundError`. PhreeqPy does not try the next one, so you never work with a
-different library from the one you chose.
-
-The command [`phreeqpy info`](command-line.md) shows which library is used and where it
-was set.
-
-## Settings file
-
-The file `~/.phreeqpy/phreeqpy.toml` applies to all programs that use PhreeqPy. On
-Windows, `~` is your user directory, such as `C:\Users\Name`. The file is optional and
-PhreeqPy never changes it. Create the directory `.phreeqpy` if it does not exist, and in
-it the file with a text editor:
-
-```toml
-[iphreeqc]
-dll_path = '/path/to/libiphreeqc.so'
-database_path = '/path/to/phreeqc.dat'
+```python
+phreeqc = IPhreeqc(dll_path="/path/to/libiphreeqc.so")
 ```
 
-Both entries are optional. `database_path` is only used for
-[loading a database automatically](databases.md). Write paths in single quotes, so that
-backslashes work on Windows.
+To use it in all your programs without writing the path into each one, see
+[Settings](settings.md).
+
+The library only affects `IPhreeqc`. [PhreeqcRM](phreeqcrm.ipynb) always uses
+`phreeqcrm`.
 
 ## Downloading a library
 
@@ -62,8 +31,8 @@ phreeqpy download
 phreeqpy download 3.8.6
 ```
 
-This prints the path of the library, but does not change any settings. Set the path as
-described above.
+This prints the path of the library, but does not change any settings. Use the path as
+shown above.
 
 These versions are available:
 

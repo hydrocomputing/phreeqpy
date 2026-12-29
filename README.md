@@ -12,18 +12,14 @@ It runs on Linux, macOS, and Windows.
 
 ## Installation
 
-PhreeqPy needs Python 3.13 or later. Install it from PyPI:
+PhreeqPy needs Python 3.13 or later. PHREEQC and its databases are included, and there is
+nothing to configure. Install it from PyPI:
 
     pip install phreeqpy
 
 or as a conda package:
 
     conda install -c hydrocomputing -c conda-forge phreeqpy
-
-The package `phreeqpy-slim` contains the same code but installs no other package. Use it
-if you want to work with your own IPhreeqc library, or if there is no `phreeqcrm` for
-your platform. Install only one of the two packages. See the
-[installation guide](https://phreeqpy.readthedocs.io/page/installation.html).
 
 ## Example
 
@@ -40,6 +36,14 @@ your platform. Install only one of the two packages. See the
     print(phreeqc.get_selected_output_array())
 
 This uses the included database `phreeqc.dat` and prints `[['pH'], [7.0]]`.
+
+## Special needs
+
+You can also use
+[other databases](https://phreeqpy.readthedocs.io/page/databases.html),
+[another version of PHREEQC](https://phreeqpy.readthedocs.io/page/libraries.html), or
+[PhreeqPy-Slim](https://phreeqpy.readthedocs.io/page/slim.html), a package without
+dependencies for your own IPhreeqc library. All of this is optional.
 
 ## Publications
 

@@ -1,6 +1,7 @@
 # Command line
 
-The command `phreeqpy` finds and downloads IPhreeqc libraries. If your shell does not
+The command `phreeqpy` helps you to use [another version of PHREEQC](libraries.md) and
+shows what PhreeqPy uses. You do not need it for normal work with PhreeqPy. If your shell does not
 find it, use `python -m phreeqpy` instead.
 
 ## `phreeqpy list`
