@@ -43,7 +43,7 @@ Use, download, or compile a certain version of PHREEQC
 :link: databases
 :link-type: doc
 
-Included databases and your own ones
+Included databases and your own
 :::
 
 :::{grid-item-card} API

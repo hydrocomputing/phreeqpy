@@ -26,7 +26,7 @@ ADVECTION
     -punch_cells 3-5
 ```
 
-Each value can be set only once. Create a new object to change it.
+Each identifier, such as `cells`, can be set only once. Create a new object to change it.
 
 Keywords with data lines have the method `add_data_line()`:
 

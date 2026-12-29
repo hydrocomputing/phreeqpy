@@ -246,8 +246,9 @@ class PhreeqcRMModel:
     def get_molality(self, component_name):
         """Return the total molality of one component in all cells.
 
-        This needs `AddOutputVars` with `true` in the YAML file and at least one
-        call of `update()`. Otherwise, PhreeqcRM ends the Python process.
+        Call `update()` at least once before, and do not switch off `AddOutputVars`
+        or `SolutionTotalMolalities` in the YAML file. Otherwise, PhreeqcRM ends the
+        Python process.
         """
         if component_name not in self._molality_names:
             msg = "\n".join(

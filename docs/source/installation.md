@@ -2,7 +2,7 @@
 
 PhreeqPy needs Python 3.13 or later. There are two packages:
 
-| Package | Installs also | Use it |
+| Package | Also installs | Use it |
 | --- | --- | --- |
 | `phreeqpy` | `phreeqcrm`, `pandas`, and with pip on Windows `pywin32` | normally |
 | `phreeqpy-slim` | nothing | if there is no `phreeqcrm` for your platform, or if you only want to work with your own IPhreeqc library |
@@ -18,7 +18,8 @@ With pip:
 pip install phreeqpy
 ```
 
-On macOS, this needs version 15 or later, because `phreeqcrm` does.
+On macOS, this needs version 15 or later, because `phreeqcrm` from PyPI does. For older
+versions, use the conda package.
 
 With conda or mamba:
 
@@ -26,11 +27,11 @@ With conda or mamba:
 conda install -c hydrocomputing -c conda-forge phreeqpy
 ```
 
-With [Pixi](https://pixi.sh), add this to your `pixi.toml`:
+With [Pixi](https://pixi.sh), in the directory of your project:
 
-```toml
-[dependencies]
-phreeqpy = { version = "*", channel = "hydrocomputing" }
+```shell
+pixi workspace channel add hydrocomputing
+pixi add phreeqpy
 ```
 
 :::{warning}

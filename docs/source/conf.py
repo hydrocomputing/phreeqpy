@@ -15,6 +15,8 @@ extensions = [
 ]
 myst_enable_extensions = ["colon_fence", "dollarmath"]
 myst_heading_anchors = 3
+# Docstrings use single backticks for code
+default_role = "code"
 
 # Copy only the code from examples with prompts
 copybutton_exclude = ".linenos, .gp, .go"
@@ -28,3 +30,5 @@ html_css_files = ["notebooks.css"]
 
 nb_execution_mode = "auto"
 nb_execution_raise_on_error = True
+# On a new machine, Matplotlib first searches for fonts, which can take a while.
+nb_execution_timeout = 300

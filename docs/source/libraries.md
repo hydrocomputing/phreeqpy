@@ -28,8 +28,8 @@ PhreeqPy uses the first of these that is set:
 4. the default library
 
 The path must be the full path of an existing file. If it is wrong, you get a
-`FileNotFoundError`. PhreeqPy does not try the next one, so you never work with another
-library than the one you chose.
+`FileNotFoundError`. PhreeqPy does not try the next one, so you never work with a
+different library from the one you chose.
 
 The command [`phreeqpy info`](command-line.md) shows which library is used and where it
 was set.
@@ -38,7 +38,8 @@ was set.
 
 The file `~/.phreeqpy/phreeqpy.toml` applies to all programs that use PhreeqPy. On
 Windows, `~` is your user directory, such as `C:\Users\Name`. The file is optional and
-PhreeqPy never changes it. Create it with a text editor:
+PhreeqPy never changes it. Create the directory `.phreeqpy` if it does not exist, and in
+it the file with a text editor:
 
 ```toml
 [iphreeqc]
