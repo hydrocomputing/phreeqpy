@@ -37,8 +37,7 @@
 
 ## Library collection
 
-The [command](https://github.com/hydrocomputing/phreeqpy#phreeqpy-slim) `phreeqpy`
-uses these functions.
+The [command `phreeqpy`](command-line.md) uses these functions.
 
 ```{eval-rst}
 .. automodule:: phreeqpy.iphreeqc.collection

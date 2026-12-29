@@ -8,8 +8,29 @@ Linux, macOS, and Windows.
 This documentation describes version 0.7.0, which is not released yet.
 :::
 
-::::{grid} 2
+::::{grid} 1 2 2 2
 :gutter: 3
+
+:::{grid-item-card} Installation
+:link: installation
+:link-type: doc
+
+The packages `phreeqpy` and `phreeqpy-slim`
+:::
+
+:::{grid-item-card} IPhreeqc library
+:link: libraries
+:link-type: doc
+
+Use, download, or compile a certain version of PHREEQC
+:::
+
+:::{grid-item-card} Databases
+:link: databases
+:link-type: doc
+
+Included databases and your own ones
+:::
 
 :::{grid-item-card} API
 :link: api
@@ -17,17 +38,28 @@ This documentation describes version 0.7.0, which is not released yet.
 
 All classes and functions
 :::
-
-:::{grid-item-card} Changelog
-:link: changelog
-:link-type: doc
-
-What is new in each version
-:::
 ::::
+
+## Contact
+
+Please report bugs and ideas as
+[GitHub issues](https://github.com/hydrocomputing/phreeqpy/issues). For questions, there
+is a [mailing list](https://groups.google.com/g/phreeqpy-users).
 
 ```{toctree}
 :hidden:
+:caption: Guides
+
+installation
+libraries
+databases
+command-line
+input
+```
+
+```{toctree}
+:hidden:
+:caption: Reference
 
 api
 changelog
