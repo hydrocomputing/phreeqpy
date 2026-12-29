@@ -85,6 +85,33 @@ to `options` in `.github/workflows/libraries.yml`.
 Released versions are tagged `v<version>`, for example `v0.6.2`. The version
 number is the same as on [PyPI](https://pypi.org/project/phreeqpy/).
 
+## Releasing
+
+Maintainers release from an up-to-date `main` without uncommitted or untracked files.
+The version is in `pyproject.toml`, and `CHANGELOG` has to start with it. PhreeqPy and
+PhreeqPy-Slim are always released together. `uv` needs a PyPI token for both in
+`UV_PUBLISH_TOKEN`, and Pixi needs a login for anaconda.org.
+
+```shell
+pixi run release-check
+pixi run release
+git push origin v<version>
+```
+
+`release-check` changes nothing. `release` repeats the checks, builds and tests the
+packages, creates the tag, and uploads to PyPI and to the conda channel
+`hydrocomputing`.
+
+If `release` stops before it creates the tag, fix the cause and start it again. If an
+upload fails, continue with these commands. They skip what is already uploaded:
+
+```shell
+pixi run upload-pypi
+pixi run upload-conda
+```
+
+An uploaded version cannot be replaced. Correct a mistake with a new version.
+
 ## License
 
 PhreeqPy uses the [BSD-3-Clause license](LICENSE). By contributing, you agree

@@ -87,10 +87,24 @@ def check_tagged(tag: str) -> None:
         raise ReleaseError(f"the current commit is not {tag}. Check out the tag first.")
 
 
+def check_notes(version: str) -> None:
+    """Refuse a changelog or documentation that is not ready for this version."""
+    expected = f"Changes in version {version}"
+    lines = (ROOT / "CHANGELOG").read_text(encoding="utf-8").splitlines()
+    heading = next((x for x in lines if x.startswith("Changes in version")), "")
+    if heading != expected:
+        raise ReleaseError(f"CHANGELOG starts with {heading!r}, not {expected!r}")
+    for path in sorted((ROOT / "docs" / "source").glob("*.md")):
+        text = " ".join(path.read_text(encoding="utf-8").split())
+        if "not released yet" in text:
+            raise ReleaseError(f"{path.name} still says 'not released yet'")
+
+
 def check_release(tag: str, docs: bool) -> None:
     """Run all checks that must pass before a release."""
     check_clean()
     check_untagged(tag)
+    check_notes(tag.removeprefix("v"))
     run("pixi", "lock", "--check")
     run_task("lint", "lint")
     run_task("test", "test")
@@ -242,8 +256,17 @@ def release(config: dict) -> None:
     # Building must not have changed the source that gets tagged.
     check_clean()
     git("tag", "--annotate", tag, "--message", f"Release {version}")
-    run_task("build", "upload-pypi")
-    run_task("build", "upload-conda")
+    try:
+        run_task("build", "upload-pypi")
+        run_task("build", "upload-conda")
+    except ReleaseError as error:
+        raise ReleaseError(
+            f"{error}\n{tag} exists, but only locally. Do not start `release` again. "
+            "Continue with these commands, which skip what is already uploaded:\n"
+            "    pixi run upload-pypi\n"
+            "    pixi run upload-conda\n"
+            f"    git push origin {tag}"
+        ) from error
     print(f"\nReleased {tag}. Publish the tag with: git push origin {tag}")
 
 

@@ -4,10 +4,6 @@ PhreeqPy gives Python access to the geochemical simulation program
 [PHREEQC](https://www.usgs.gov/software/phreeqc-version-3) of the USGS. It runs on
 Linux, macOS, and Windows.
 
-:::{note}
-This documentation describes version 0.7.0, which is not released yet.
-:::
-
 ## Quick start
 
 Install PhreeqPy:
