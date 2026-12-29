@@ -1,5 +1,5 @@
 """
-Databases of IPhreeqc 3.8.6 from the USGS, unchanged.
+Databases of IPhreeqc 3.9.0 from the USGS, unchanged.
 
 Some of them, such as `phreeqc.dat`, cannot be read by older versions. With a custom
 library of version 3.7.3, use the databases of that version.

@@ -10,7 +10,8 @@ ADDITIONS = {"Concrete_PHR.dat": "phreeqc.dat", "Concrete_PZ.dat": "pitzer.dat"}
 
 
 def test_included_databases():
-    assert len(DATABASES) == 19
+    assert len(DATABASES) == 21
+    assert {"minimum.dat", "stimela.dat"} <= set(DATABASES)
     assert list(DATABASES) == sorted(DATABASES)
     assert all(get_database_path(name).is_file() for name in DATABASES)
     assert get_database_path().name == "phreeqc.dat"
