@@ -52,8 +52,8 @@ Use this library in one of these ways:
 
 [iphreeqc]
 dll_path = {_toml_string(str(path))}""")
-    # The directory is named after the version.
-    if tuple(int(part) for part in path.parent.name.split(".")) < (3, 8):
+    # The path ends with <version>/<platform>/<file name>.
+    if tuple(int(part) for part in path.parts[-3].split(".")) < (3, 8):
         print("""
 # This version cannot read some of the included databases, such as phreeqc.dat.
 # wateq4f.dat works, or use the databases that belong to this version.""")

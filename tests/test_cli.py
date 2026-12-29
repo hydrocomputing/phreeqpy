@@ -44,7 +44,8 @@ def test_download_prints_usable_settings(
     monkeypatch.setenv("USERPROFILE", str(home))
     assert main(["download", "3.8.6"]) == 0
     output = capsys.readouterr().out
-    path = home / ".phreeqpy" / "dlls" / "3.8.6" / "libiphreeqc-3.8.6.so"
+    directory = home / ".phreeqpy" / "dlls" / "3.8.6" / "linux-64"
+    path = directory / "libiphreeqc-3.8.6.so"
     assert output.splitlines()[0] == str(path)
     assert f"IPhreeqc(dll_path={str(path)!r})" in output
     assert "PHREEQPY_DLL_PATH" in output

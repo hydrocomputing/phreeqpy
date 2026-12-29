@@ -6,6 +6,7 @@ import json
 import platform
 import re
 import sys
+import sysconfig
 import tempfile
 import zipfile
 from dataclasses import dataclass
@@ -17,8 +18,8 @@ from phreeqpy.config import config_path
 
 COLLECTION_URL = "https://data.hydrocomputing.com/download/phreeqpy/dlls"
 
-_SYSTEMS = {"darwin": "osx", "win32": "win"}
-_MACHINES = {"x86_64": "64", "amd64": "64", "i386": "32", "i686": "32", "x86": "32"}
+_WINDOWS = {"win-amd64": "win-64", "win32": "win-32"}
+_MACHINES = {"x86_64": "64", "i386": "32", "i686": "32"}
 # 32-bit Python on a 64-bit system needs a 32-bit library.
 _MACHINES_32_BIT = {"64": "32", "aarch64": "armv7l", "arm64": "armv7l"}
 
@@ -51,11 +52,18 @@ class Library:
             raise ValueError(f"invalid file name {self.filename!r}")
         if not _SHA256.fullmatch(self.sha256):
             raise ValueError(f"invalid SHA-256 sum {self.sha256!r}")
+        if not isinstance(self.size, int):
+            raise ValueError(f"invalid size {self.size!r}")
 
 
 def get_platform() -> str:
     """Return the platform of the running Python, such as `linux-64`."""
-    system = _SYSTEMS.get(sys.platform, sys.platform)
+    if sys.platform == "win32":
+        # `platform.machine()` describes the processor, but Python for Intel
+        # processors also runs on Windows for ARM.
+        name = sysconfig.get_platform()
+        return _WINDOWS.get(name, name)
+    system = "osx" if sys.platform == "darwin" else sys.platform
     machine = platform.machine().lower()
     machine = _MACHINES.get(machine, machine)
     if sys.maxsize < 2**32:
@@ -145,12 +153,13 @@ def _save(path: Path, content: bytes) -> None:
 def download_library(platform: str, version: str | None = None) -> Path:
     """Download a library, by default the newest one, and return its path.
 
-    The library is saved in `~/.phreeqpy/dlls/<version>`. An existing one is kept.
+    The library is saved in `~/.phreeqpy/dlls/<version>/<platform>`. An existing one
+    is kept.
     Raises `CollectionError` if this is not possible.
     """
     library = _choose(platform, version)
     try:
-        directory = config_path().parent / "dlls" / library.version
+        directory = config_path().parent / "dlls" / library.version / platform
     except RuntimeError as err:
         raise CollectionError(str(err)) from err
     stem = library.filename.removesuffix(".zip")

@@ -1,5 +1,6 @@
 import tomllib
 import zipfile
+from pathlib import Path
 
 import pytest
 import release
@@ -81,3 +82,50 @@ def test_wheel_with_missing_file(make_wheel, source_files):
     source_files.remove("phreeqpy/cli.py")
     with pytest.raises(release.ReleaseError, match=r"phreeqpy/cli\.py"):
         release.check_wheel(make_wheel(source_files))
+
+
+def files_in(directory):
+    return {
+        path.relative_to(directory).as_posix()
+        for path in directory.rglob("*")
+        if path.is_file()
+    }
+
+
+def test_build_uses_only_files_in_git(tmp_path, monkeypatch):
+    sources = []
+    monkeypatch.setattr(release, "DIST", tmp_path)
+    monkeypatch.setattr(
+        release, "run", lambda *args: sources.append(files_in(Path(args[-1])))
+    )
+    release.build()
+    assert sources == [set(release.git("ls-files").splitlines())] * 2
+
+
+def test_build_checks_the_wheels(make_wheel, source_files, monkeypatch):
+    wheel = make_wheel([*source_files, "phreeqpy/x.py"])
+    monkeypatch.setattr(release, "DIST", wheel.parent)
+    monkeypatch.setattr(release, "run", lambda *args: None)
+    with pytest.raises(release.ReleaseError, match=r"phreeqpy/x\.py"):
+        release.build()
+
+
+def test_conda_upload_can_be_repeated(monkeypatch):
+    commands = []
+
+    def run(*args):
+        commands.append(args)
+        if "--target-dir" in args:
+            source = Path(args[args.index("--path") + 1])
+            assert files_in(source) == set(release.git("ls-files").splitlines())
+            directory = Path(args[args.index("--target-dir") + 1])
+            (directory / f"package-{len(commands)}.conda").touch()
+
+    monkeypatch.setattr(release, "run", run)
+    release.upload_conda()
+    *_, upload = commands
+    assert upload[:3] == ("pixi", "upload", "anaconda")
+    assert "--skip-existing" in upload
+    assert "--force" not in upload
+    names = [Path(arg).name for arg in upload if arg.endswith(".conda")]
+    assert names == ["package-1.conda", "package-2.conda"]

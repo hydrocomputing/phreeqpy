@@ -32,15 +32,26 @@ def files(directory):
         ("linux", "riscv64", 64, "linux-riscv64"),
         ("darwin", "arm64", 64, "osx-arm64"),
         ("darwin", "x86_64", 64, "osx-64"),
-        ("win32", "AMD64", 64, "win-64"),
-        ("win32", "AMD64", 32, "win-32"),
-        ("win32", "ARM64", 64, "win-arm64"),
     ],
 )
 def test_get_platform(monkeypatch, system, machine, bits, expected):
     monkeypatch.setattr("platform.machine", lambda: machine)
     monkeypatch.setattr(sys, "platform", system)
     monkeypatch.setattr(sys, "maxsize", 2 ** (bits - 1) - 1)
+    result = get_platform()
+    monkeypatch.undo()
+    assert result == expected
+
+
+@pytest.mark.parametrize(
+    ("build", "expected"),
+    [("win-amd64", "win-64"), ("win32", "win-32"), ("win-arm64", "win-arm64")],
+)
+def test_windows_platform_is_that_of_python(monkeypatch, build, expected):
+    # Python for Intel processors also runs on Windows for ARM.
+    monkeypatch.setattr("platform.machine", lambda: "ARM64")
+    monkeypatch.setattr("sysconfig.get_platform", lambda: build)
+    monkeypatch.setattr(sys, "platform", "win32")
     result = get_platform()
     monkeypatch.undo()
     assert result == expected
@@ -60,15 +71,23 @@ def test_list_unknown_platform(collection):
 
 def test_download_newest(collection, dlls):
     path = download_library("linux-64")
-    assert path == dlls / "3.10.0" / "libiphreeqc-3.10.0.so"
+    assert path == dlls / "3.10.0" / "linux-64" / "libiphreeqc-3.10.0.so"
     assert path.read_text() == "libiphreeqc-3.10.0.so"
     assert files(dlls) == [path]
 
 
 def test_download_version(collection, dlls):
     path = download_library("linux-64", "3.7.3")
-    assert path == dlls / "3.7.3" / "libiphreeqc-3.7.3.so"
+    assert path == dlls / "3.7.3" / "linux-64" / "libiphreeqc-3.7.3.so"
     assert files(dlls) == [path]
+
+
+def test_platforms_can_share_a_home_directory(collection):
+    collection.add("osx-64", "3.7.3", members=["libiphreeqc-3.7.3.dylib"])
+    first = download_library("linux-64", "3.7.3")
+    second = download_library("osx-64", "3.7.3")
+    assert first.read_text() == "libiphreeqc-3.7.3.so"
+    assert second.read_text() == "libiphreeqc-3.7.3.dylib"
 
 
 def test_download_unknown_version(collection):
@@ -134,6 +153,16 @@ def test_unsafe_names(collection, tmp_path, entry):
         {"linux-64": [{"version": 3, "filename": "x.zip", "sha256": "0", "size": 1}]},
         {"linux-64": [{"version": "3", "filename": "x.zip", "sha256": 5, "size": 1}]},
         {"linux-64": [{"version": "3", "filename": "x.zip", "sha256": "", "size": 1}]},
+        {
+            "linux-64": [
+                {
+                    "version": "3",
+                    "filename": "x.zip",
+                    "sha256": "0" * 64,
+                    "size": "1 MB",
+                }
+            ]
+        },
     ],
 )
 def test_unexpected_manifest(collection, manifest):

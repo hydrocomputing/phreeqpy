@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CONDA_CHANNEL = "https://anaconda.org/hydrocomputing/main"
+DIST = ROOT / "dist"
 
 # How `pyproject.toml` of PhreeqPy-Slim differs: pattern, number of matches, new text
 SLIM_CHANGES = [
@@ -109,37 +109,62 @@ def slim_pyproject(text: str) -> str:
     return text
 
 
-def slim_source(directory: Path) -> Path:
-    """Copy the files in Git to a directory and turn them into PhreeqPy-Slim."""
+def git_source(directory: Path) -> Path:
+    """Copy the files in Git to a directory, without ignored files."""
     for name in git("ls-files").splitlines():
         target = directory / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
-    path = directory / "pyproject.toml"
+    return directory
+
+
+def slim_source(directory: Path) -> Path:
+    """Copy the files in Git to a directory and turn them into PhreeqPy-Slim."""
+    path = git_source(directory) / "pyproject.toml"
     text = slim_pyproject(path.read_text(encoding="utf-8"))
     path.write_text(text, encoding="utf-8", newline="\n")
     return directory
 
 
 @contextmanager
-def temporary_slim_source() -> Iterator[Path]:
-    """Provide the source of PhreeqPy-Slim, which is not in Git."""
+def temporary_sources() -> Iterator[tuple[Path, Path]]:
+    """Provide the sources of PhreeqPy and PhreeqPy-Slim."""
     with tempfile.TemporaryDirectory() as directory:
-        yield slim_source(Path(directory).resolve() / "phreeqpy-slim")
+        path = Path(directory).resolve()
+        yield git_source(path / "phreeqpy"), slim_source(path / "phreeqpy-slim")
 
 
 def build() -> None:
     """Build source archives, and wheels from them, of both packages."""
-    run("uv", "build", "--clear")
-    with temporary_slim_source() as source:
-        run("uv", "build", "--out-dir", str(ROOT / "dist"), str(source))
+    with temporary_sources() as (source, slim):
+        run("uv", "build", "--clear", "--out-dir", str(DIST), str(source))
+        run("uv", "build", "--out-dir", str(DIST), str(slim))
+    for wheel in DIST.glob("*.whl"):
+        check_wheel(wheel)
 
 
-def publish_conda(channel: str) -> None:
-    """Build both conda packages and upload them to a channel."""
-    with temporary_slim_source() as source:
-        for path in (ROOT, source):
-            run("pixi", "publish", "--path", str(path), "--target-channel", channel)
+def build_conda(*target: str) -> None:
+    """Build both conda packages and put them into a channel or directory."""
+    with temporary_sources() as sources:
+        for source in sources:
+            run("pixi", "publish", "--path", str(source), *target)
+
+
+def upload_conda() -> None:
+    """Build and upload both conda packages.
+
+    `pixi publish` cannot skip files that already are on anaconda.org. Therefore,
+    it could not be repeated if only one package was uploaded.
+    """
+    with tempfile.TemporaryDirectory() as directory:
+        build_conda("--target-dir", directory)
+        files = sorted(str(path) for path in Path(directory).rglob("*.conda"))
+        if len(files) != 2:
+            raise ReleaseError(f"expected two conda packages, found {files}")
+        run(
+            *("pixi", "upload", "anaconda", "--skip-existing"),
+            *("--owner", "hydrocomputing", "--channel", "main", *files),
+        )
 
 
 def check_wheel(wheel: Path) -> None:
@@ -169,10 +194,9 @@ def test_wheels(version: str) -> None:
     """Install the built wheels into fresh environments and check them."""
     for name, additional, command in package_checks(version):
         package = name.replace("-", "_")
-        wheels = list((ROOT / "dist").glob(f"{package}-{version}-*.whl"))
+        wheels = list(DIST.glob(f"{package}-{version}-*.whl"))
         if len(wheels) != 1:
             raise ReleaseError(f"expected one wheel of {name}, found {len(wheels)}")
-        check_wheel(wheels[0])
         options = [p for w in [str(wheels[0]), *additional] for p in ("--with", w)]
         run(
             *("uv", "run", "--isolated", "--no-project", "--python", sys.executable),
@@ -185,7 +209,7 @@ def test_conda(version: str, channels: list[str | dict]) -> None:
     names = [c if isinstance(c, str) else c["channel"] for c in channels]
     with tempfile.TemporaryDirectory() as directory:
         channel = Path(directory).resolve().as_uri()
-        publish_conda(channel)
+        build_conda("--target-channel", channel)
         options = [part for c in [channel, *names] for part in ("--channel", c)]
         for name, additional, command in package_checks(version):
             specs = [f"{name}=={version}", "python", *additional]
@@ -241,7 +265,7 @@ def main() -> None:
         elif command == "tag-check":
             check_tagged(tag)
         elif command == "upload-conda":
-            publish_conda(CONDA_CHANNEL)
+            upload_conda()
         else:
             release(config)
     except ReleaseError as error:
