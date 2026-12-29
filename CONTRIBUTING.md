@@ -16,22 +16,33 @@ Please discuss larger changes in an issue before you start to work on them.
 
 1. Fork the repository and create a branch from `main`.
 2. Make your change. Every fix and every new feature needs a test in `tests`.
-3. Run the tests.
+3. Run the tests and `pixi run lint`.
 4. Describe changes that users will notice at the top of `CHANGELOG`.
 5. Open a pull request against `main`.
 
 ## Running the tests
 
-The only prerequisite is [Pixi](https://pixi.sh). Run this in the root directory
-of the repository on Linux or macOS:
+The only prerequisite is [Pixi](https://pixi.sh). The commands are the same on
+all platforms. Run this once in the root directory of the repository to check
+the code before each commit:
 
 ```shell
-pixi exec --spec uv uv run --isolated --no-project --python 3.14 \
-    --with pytest --with-editable . pytest tests
+pixi run setup
 ```
 
-On Windows, write the command on one line without the backslash. PhreeqPy 0.6
-supports Python 3.9 and later. Please also run the tests with `--python 3.9`.
+Run the tests with Python 3.14 and with 3.13, the oldest supported version:
+
+```shell
+pixi run test
+pixi run -e test-py313 test
+```
+
+Check the code with [Ruff](https://docs.astral.sh/ruff/), and fix and format it:
+
+```shell
+pixi run lint
+pixi run format
+```
 
 ## Versions
 
