@@ -29,6 +29,9 @@ dependencies = [
     "pywin32; os_name == 'nt'",
 ]
 
+[project.scripts]
+phreeqpy = "phreeqpy.cli:main"
+
 [project.urls]
 Homepage = "https://www.phreeqpy.com/"
 Source = "https://github.com/hydrocomputing/phreeqpy"
@@ -122,9 +125,9 @@ description = "Run the examples"
 [tool.pixi.feature.build.dependencies]
 uv = ">=0.14.0,<0.15"
 
-[tool.pixi.feature.build.tasks.build-wheel]
-cmd = "uv build --wheel --clear"
-description = "Build a Python wheel"
+[tool.pixi.feature.build.tasks.build-dist]
+cmd = "python scripts/release.py build"
+description = "Build wheels and source archives of PhreeqPy and PhreeqPy-Slim"
 
 [tool.pixi.feature.build.tasks.build-conda]
 cmd = "pixi publish --target-dir conda-dist --force"
@@ -132,7 +135,29 @@ description = "Build a conda package"
 
 [tool.pixi.feature.build.tasks.package-test]
 cmd = "python scripts/release.py package-test"
-description = "Build the packages, install them and import all modules"
+description = "Build the packages, install them and check how they work"
+
+[tool.pixi.feature.build.tasks.release-check]
+cmd = "python scripts/release.py check"
+description = "Check that a release may start"
+
+[tool.pixi.feature.build.tasks.release]
+cmd = "python scripts/release.py release"
+description = "Check, build, tag and upload a release"
+
+[tool.pixi.feature.build.tasks.tag-check]
+cmd = "python scripts/release.py tag-check"
+description = "Check that the working tree is the tagged source"
+
+[tool.pixi.feature.build.tasks.upload-pypi]
+cmd = "uv publish --check-url https://pypi.org/simple/"
+description = "Upload the tagged version to PyPI"
+depends-on = ["tag-check", "build-dist"]
+
+[tool.pixi.feature.build.tasks.upload-conda]
+cmd = "python scripts/release.py upload-conda"
+description = "Upload the tagged version to the channel hydrocomputing"
+depends-on = ["tag-check"]
 
 [tool.pixi.environments]
 default = { solve-group = "default" }
@@ -145,6 +170,7 @@ build = { features = ["build"], solve-group = "default" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]
 
 [tool.coverage.run]
 branch = true

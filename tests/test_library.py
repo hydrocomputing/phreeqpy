@@ -7,7 +7,7 @@ import pytest
 
 from phreeqpy.config import config_path
 from phreeqpy.iphreeqc.library import find_library
-from phreeqpy.iphreeqc.phreeqc_dll import IPhreeqc
+from phreeqpy.iphreeqc.phreeqc_dll import IPhreeqc, PhreeqcException
 
 PH_INPUT = "SOLUTION 1\nSELECTED_OUTPUT\n    -reset false\n    -pH\nEND"
 NEW_PROCESS = f"""
@@ -59,7 +59,8 @@ def test_no_library(monkeypatch):
     with pytest.raises(FileNotFoundError) as info:
         IPhreeqc()
     for text in (
-        "pip install phreeqpy",
+        "`phreeqcrm`",
+        "phreeqpy download",
         "dll_path",
         "PHREEQPY_DLL_PATH",
         "~/.phreeqpy/phreeqpy.toml",
@@ -74,7 +75,7 @@ def test_no_home_directory(monkeypatch):
     monkeypatch.setattr(Path, "home", home)
     assert find_library()[1] == "phreeqcrm"
     monkeypatch.setattr("phreeqpy.iphreeqc.library.find_spec", lambda name: None)
-    with pytest.raises(FileNotFoundError, match="pip install phreeqpy"):
+    with pytest.raises(FileNotFoundError, match="phreeqpy download"):
         find_library()
 
 
@@ -93,3 +94,19 @@ def test_auto_load_chosen_database(tmp_path, monkeypatch):
     IPhreeqc()
     with pytest.raises(FileNotFoundError, match=r"missing\.dat"):
         IPhreeqc(auto_load_database=True)
+
+
+def test_auto_load_error_names_database(tmp_path, monkeypatch):
+    database = tmp_path / "bad.dat"
+    database.write_text("SOLUTION_SPECIES\nH2O = nonsense +\n")
+    monkeypatch.setenv("PHREEQPY_DATABASE_PATH", str(database))
+    with pytest.raises(PhreeqcException) as info:
+        IPhreeqc(auto_load_database=True)
+    note = " ".join(info.value.__notes__)
+    for text in (
+        str(database),
+        "PHREEQPY_DATABASE_PATH",
+        str(find_library()[0]),
+        "3.7.3",
+    ):
+        assert text in note

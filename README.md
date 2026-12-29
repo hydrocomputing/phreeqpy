@@ -39,6 +39,44 @@ For pixi add this to your `pixi.toml`:
     [dependencies]
     phreeqpy = { version = "*", channel = "hydrocomputing" }
 
+## PhreeqPy-Slim
+
+The package `phreeqpy-slim` contains the same code and databases as `phreeqpy` but
+installs no other package. Use it if there is no `phreeqcrm` for your platform, for
+example on a 32-bit Raspberry Pi, or if you only want to work with your own IPhreeqc
+library. It does not support PhreeqcRM.
+
+    pip install phreeqpy-slim
+
+Install only one of the two packages, because both contain the same files. To switch,
+uninstall the other one first:
+
+    pip uninstall phreeqpy
+    pip install phreeqpy-slim
+
+PhreeqPy-Slim needs an IPhreeqc library. See which ones are available for your
+platform and download the newest one:
+
+    phreeqpy list
+    phreeqpy download
+
+This prints the path of the library and how to use it. If there is none for your
+platform, compile it from the
+[source code of IPhreeqc](https://github.com/phreeqc-dev/iphreeqc/releases) and use
+its path:
+
+    phreeqc = IPhreeqc(dll_path="/path/to/libiphreeqc.so")
+
+For some platforms, the newest library is IPhreeqc 3.7.3. It cannot read some of the
+included databases, such as `phreeqc.dat`. Load `wateq4f.dat` instead:
+
+    from phreeqpy.databases import get_database_path
+
+    phreeqc.load_database(get_database_path("wateq4f.dat"))
+
+The command `phreeqpy info` shows which library and database are used. Everything in
+this section except the installation also works with `phreeqpy`.
+
 ## Using IPhreeqc
 
     from phreeqpy.iphreeqc.phreeqc_dll import IPhreeqc
