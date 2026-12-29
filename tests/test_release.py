@@ -182,3 +182,26 @@ def test_release_checks_the_notes(monkeypatch):
     monkeypatch.setattr(release, "check_notes", checked.append)
     release.check_release("v0.7.0", docs=True)
     assert checked == ["0.7.0"]
+
+
+@pytest.mark.parametrize("failing", ["upload-pypi", "upload-conda"])
+def test_failed_upload_tells_how_to_continue(monkeypatch, failing):
+    tasks = []
+
+    def run_task(environment, task):
+        tasks.append(task)
+        if task == failing:
+            raise release.ReleaseError(f"failed: {task}")
+
+    for name in ("check_release", "test_packages", "check_clean", "git"):
+        monkeypatch.setattr(release, name, lambda *args: None)
+    monkeypatch.setattr(release, "run_task", run_task)
+    with pytest.raises(release.ReleaseError) as info:
+        release.release(release.read_config())
+    message = str(info.value)
+    assert tasks[-1] == failing
+    assert f"failed: {failing}" in message
+    assert "Do not start `release` again" in message
+    steps = ["pixi run upload-pypi", "pixi run upload-conda", "git push origin v"]
+    positions = [message.index(step) for step in steps]
+    assert positions == sorted(positions)

@@ -18,9 +18,12 @@ conda install -c hydrocomputing -c conda-forge phreeqpy
 With [Pixi](https://pixi.sh), in the directory of your project:
 
 ```shell
-pixi workspace channel add hydrocomputing
+pixi workspace channel prepend hydrocomputing
 pixi add phreeqpy
 ```
+
+The channel `hydrocomputing` has to come first, because conda-forge has an old version of
+PhreeqPy.
 
 Continue with the [tutorial for IPhreeqc](iphreeqc.ipynb).
 

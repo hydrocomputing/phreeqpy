@@ -256,8 +256,17 @@ def release(config: dict) -> None:
     # Building must not have changed the source that gets tagged.
     check_clean()
     git("tag", "--annotate", tag, "--message", f"Release {version}")
-    run_task("build", "upload-pypi")
-    run_task("build", "upload-conda")
+    try:
+        run_task("build", "upload-pypi")
+        run_task("build", "upload-conda")
+    except ReleaseError as error:
+        raise ReleaseError(
+            f"{error}\n{tag} exists, but only locally. Do not start `release` again. "
+            "Continue with these commands, which skip what is already uploaded:\n"
+            "    pixi run upload-pypi\n"
+            "    pixi run upload-conda\n"
+            f"    git push origin {tag}"
+        ) from error
     print(f"\nReleased {tag}. Publish the tag with: git push origin {tag}")
 
 

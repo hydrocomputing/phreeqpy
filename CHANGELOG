@@ -4,6 +4,8 @@ Changes in version 0.7.0
 
 * Python 3.13 or later is required
 * `pip install phreeqpy` also installs `phreeqcrm` and `pandas`
+* On macOS, `pip install phreeqpy` needs macOS 15 or later, because `phreeqcrm`
+  does. The conda package also works with older versions.
 * The conda package no longer installs `matplotlib` and `yaml-cpp`
 * Add `phreeqpy.__version__`
 * `phreeqpy.iphreeqc.phreeqc_com` can be imported without `pywin32`. Only
