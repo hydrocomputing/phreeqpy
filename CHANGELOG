@@ -30,6 +30,7 @@ Changes in version 0.7.0 (not released yet)
   used.
 * Add the package `phreeqpy-slim`. It contains the same code and databases as
   `phreeqpy` but installs no other package and has no IPhreeqc library.
+* `PhreeqcRMModel` has the public attribute `rm` for all methods of PhreeqcRM
 * The COM server needs the package `pywin32`. `pip install phreeqpy` installs it
   on Windows, but the conda package does not.
 

@@ -192,17 +192,17 @@ class PhreeqcRMModel:
 
     def __init__(self, yaml_file_name, auto_update=True):
         self.yaml_file_name = yaml_file_name
-        self._rm = BMIPhreeqcRM()
-        self._rm.initialize(yaml_file_name)
-        self.rm_variables = RMVariables(self._rm)
-        self.component_names = self._rm.GetComponents()
-        assert len(self.component_names) == self._rm.get_value_ptr("ComponentCount")[0]
+        self.rm = BMIPhreeqcRM()
+        self.rm.initialize(yaml_file_name)
+        self.rm_variables = RMVariables(self.rm)
+        self.component_names = self.rm.GetComponents()
+        assert len(self.component_names) == self.rm.get_value_ptr("ComponentCount")[0]
         self._molality_names = set(
             name
             for name in self.component_names
             if name not in self._exclude_from_molalities
         )
-        self.number_of_cells = self._rm.get_value_ptr("GridCellCount")[0]
+        self.number_of_cells = self.rm.get_value_ptr("GridCellCount")[0]
         self._molalities = {
             name: np.empty(self.number_of_cells) for name in self._molality_names
         }
@@ -212,6 +212,11 @@ class PhreeqcRMModel:
 
     def __repr__(self):
         return f"{self.__class__.__name__}({self.yaml_file_name!r})"
+
+    @property
+    def _rm(self):
+        # The former name of `rm`, still used by rtmf6
+        return self.rm
 
     @property
     def molalities(self):
@@ -231,18 +236,18 @@ class PhreeqcRMModel:
                 ]
             )
             raise NameError(msg)
-        return self._rm.get_value(
+        return self.rm.get_value(
             f"solution_total_molality_{component_name}",
             self._molalities[component_name],
         )
 
     def update(self):
         """Run one time step."""
-        self._rm.update()
+        self.rm.update()
 
     def write_conc_back(self):
         """Write modified concentration back."""
-        self._rm.set_value("Concentrations", self.concentrations.values_1d)
+        self.rm.set_value("Concentrations", self.concentrations.values_1d)
 
     def get_initial_concentrations(self, solution_number):
         """
@@ -251,7 +256,7 @@ class PhreeqcRMModel:
         Returns dictionary with concentration names as keys and concentration
         values as values. Solutions are defined in the file `*.pqi`.
         """
-        init_concs = self._rm.InitialPhreeqc2Concentrations([solution_number])
+        init_concs = self.rm.InitialPhreeqc2Concentrations([solution_number])
         return {
             name: float(value)
             for name, value in zip(self.component_names, init_concs, strict=False)
