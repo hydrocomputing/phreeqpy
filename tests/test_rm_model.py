@@ -52,6 +52,11 @@ def test_missing_yaml_file():
         PhreeqcRMModel("missing.yaml")
 
 
+def test_no_yaml_file():
+    with pytest.raises(TypeError):
+        PhreeqcRMModel(None)
+
+
 def test_molalities(model):
     molalities = model.molalities
     assert tuple(molalities.columns) == ("H", "O", "Ca", "Cl", "K", "N", "Na")
@@ -89,9 +94,10 @@ def test_initial_concentrations(model, number, expected):
         assert concentrations[name] == pytest.approx(value, rel=1e-4)
 
 
-def test_undefined_solution(model):
-    with pytest.raises(ValueError, match="solution 99 is not defined"):
-        model.get_initial_concentrations(99)
+@pytest.mark.parametrize("number", [99, -1])
+def test_undefined_solution(model, number):
+    with pytest.raises(ValueError, match=f"solution {number} is not defined"):
+        model.get_initial_concentrations(number)
 
 
 def test_path_as_yaml_file(model):

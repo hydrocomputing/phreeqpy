@@ -4,6 +4,7 @@ PhreeqcRM from Python.
 Based on `phreeqcrm`
 """
 
+import os
 from typing import ClassVar
 
 import numpy as np
@@ -193,7 +194,7 @@ class PhreeqcRMModel:
     def __init__(self, yaml_file_name, auto_update=True):
         self.yaml_file_name = yaml_file_name
         self.rm = BMIPhreeqcRM()
-        self.rm.initialize(str(yaml_file_name))
+        self.rm.initialize(os.fspath(yaml_file_name))
         self.rm_variables = RMVariables(self.rm)
         self.component_names = self.rm.GetComponents()
         assert len(self.component_names) == self.rm.get_value_ptr("ComponentCount")[0]
@@ -254,8 +255,9 @@ class PhreeqcRMModel:
         values as values. Solutions are defined in the file `*.pqi`.
         """
         init_concs = self.rm.InitialPhreeqc2Concentrations([solution_number])
-        # PhreeqcRM does not raise an exception for an unknown solution.
-        if np.isnan(init_concs).any():
+        # For an unknown solution, PhreeqcRM returns NaN, but for a negative number
+        # the concentrations of another solution.
+        if solution_number < 0 or np.isnan(init_concs).any():
             msg = f"solution {solution_number} is not defined"
             raise ValueError(msg)
         return {
