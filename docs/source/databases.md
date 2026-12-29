@@ -59,6 +59,6 @@ phreeqc.run_string(addition.read_text(encoding="latin-1"))
 
 ## Older libraries
 
-IPhreeqc 3.7.3 cannot read `Amm.dat`, `phreeqc.dat`, `phreeqc_rates.dat`,
-`pitzer.dat`, and `stimela.dat` from PhreeqPy. With this version, use `wateq4f.dat` or
-the databases that belong to it.
+IPhreeqc 3.7.1 and 3.7.3 cannot read `Amm.dat`, `phreeqc.dat`, `phreeqc_rates.dat`,
+`pitzer.dat`, and `stimela.dat` from PhreeqPy. With these versions, use `wateq4f.dat` or
+the databases that belong to them.

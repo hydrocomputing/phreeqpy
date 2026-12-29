@@ -124,4 +124,5 @@ Results can differ between versions of PHREEQC, mainly because the databases cha
 reproduce older results, use the library and the database of the same version. The
 source code of IPhreeqc contains the databases in the directory `database`.
 
-IPhreeqc 3.7.3 [cannot read some of the included databases](databases.md#older-libraries).
+IPhreeqc 3.7.1 and 3.7.3
+[cannot read some of the included databases](databases.md#older-libraries).
