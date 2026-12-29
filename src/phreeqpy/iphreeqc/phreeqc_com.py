@@ -14,7 +14,14 @@ class IPhreeqc:
 
     def __init__(self):
         """Connect with COM server."""
-        from win32com.client import Dispatch
+        try:
+            from win32com.client import Dispatch
+        except ModuleNotFoundError as err:
+            raise ModuleNotFoundError(
+                "The COM interface needs Windows and the package `pywin32`. "
+                "Please install it.",
+                name=err.name,
+            ) from err
 
         phreeqc = Dispatch("IPhreeqcCOM.Object")
         self.phreeqc = phreeqc

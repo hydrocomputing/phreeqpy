@@ -39,7 +39,7 @@ class IPhreeqc:
 
         Raises `FileNotFoundError` if a path that was set is not an existing file.
         """
-        library, _ = find_library(dll_path)
+        library, library_source = find_library(dll_path)
         phreeqc = ctypes.cdll.LoadLibrary(str(library))
         c_int = ctypes.c_int
         method_mapping = [
@@ -136,8 +136,17 @@ class IPhreeqc:
         self.phc_database_error_count = 0
         self.id_ = self.create_iphreeqc()
         if auto_load_database:
-            database, _ = find_database()
-            self.load_database(database)
+            database, source = find_database()
+            try:
+                self.load_database(database)
+            except PhreeqcException as err:
+                err.add_note(
+                    f"Database: {database} (from: {source})\n"
+                    f"Library: {library} (from: {library_source})\n"
+                    "Older libraries, such as IPhreeqc 3.7.3, cannot read some of the "
+                    "included databases."
+                )
+                raise
 
     @staticmethod
     def raise_ipq_error(error_code):

@@ -78,7 +78,7 @@ def _info() -> int:
         settings = f"{path}{'' if path.is_file() else ' (does not exist)'}"
     except RuntimeError as err:
         settings = f"none: {err}"
-    print(f"{'PhreeqPy:':<10} {phreeqpy.__version__}")
+    print(f"{'Package:':<10} {phreeqpy.PACKAGE} {phreeqpy.__version__}")
     print(f"{'Python:':<10} {platform.python_version()} ({sys.executable})")
     print(f"{'Platform:':<10} {get_platform()}")
     print(f"{'Settings:':<10} {settings}")
@@ -94,7 +94,9 @@ def _create_parser() -> argparse.ArgumentParser:
         prog="phreeqpy", description="Find and download IPhreeqc libraries."
     )
     parser.add_argument(
-        "--version", action="version", version=f"phreeqpy {phreeqpy.__version__}"
+        "--version",
+        action="version",
+        version=f"{phreeqpy.PACKAGE} {phreeqpy.__version__}",
     )
     commands = parser.add_subparsers(dest="command", metavar="COMMAND")
     commands.add_parser("list", help="show the libraries that can be downloaded")
