@@ -79,6 +79,12 @@ def test_missing_path(tmp_path, monkeypatch):
         find("missing_argument")
 
 
+def test_unknown_home_directory(monkeypatch):
+    monkeypatch.setenv(VARIABLE, "~no_such_user/lib.so")
+    with pytest.raises(FileNotFoundError, match=f"~no_such_user.*{VARIABLE}"):
+        find()
+
+
 def test_directory_is_not_a_file(tmp_path):
     with pytest.raises(FileNotFoundError):
         find(tmp_path)

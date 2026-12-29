@@ -62,9 +62,20 @@ def test_no_library(monkeypatch):
         "pip install phreeqpy",
         "dll_path",
         "PHREEQPY_DLL_PATH",
-        str(config_path()),
+        "~/.phreeqpy/phreeqpy.toml",
     ):
         assert text in str(info.value)
+
+
+def test_no_home_directory(monkeypatch):
+    def home():
+        raise RuntimeError("Could not determine home directory.")
+
+    monkeypatch.setattr(Path, "home", home)
+    assert find_library()[1] == "phreeqcrm"
+    monkeypatch.setattr("phreeqpy.iphreeqc.library.find_spec", lambda name: None)
+    with pytest.raises(FileNotFoundError, match="pip install phreeqpy"):
+        find_library()
 
 
 def test_default_library_without_importing_phreeqcrm():

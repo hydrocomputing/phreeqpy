@@ -39,8 +39,10 @@ def test_load_database_accepts_path(phreeqc):
     assert phreeqc.get_selected_output_array() == [["pH"], [7.0]]
 
 
-def test_load_database_from_path_with_umlaut(phreeqc, tmp_path):
-    path = tmp_path / "Müller" / "phreeqc.dat"
+# On Windows, the ANSI code page of most systems lacks the Japanese characters.
+@pytest.mark.parametrize("name", ["Müller", "日本"])
+def test_load_database_from_non_ascii_path(phreeqc, tmp_path, name):
+    path = tmp_path / name / "phreeqc.dat"
     path.parent.mkdir()
     path.write_bytes(Path(DATABASE).read_bytes())
     phreeqc.load_database(str(path))
@@ -51,6 +53,11 @@ def test_load_database_from_path_with_umlaut(phreeqc, tmp_path):
 def test_load_missing_database(phreeqc):
     with pytest.raises(FileNotFoundError, match=r"missing.dat"):
         phreeqc.load_database("missing.dat")
+
+
+def test_load_missing_database_from_non_ascii_path(phreeqc, tmp_path):
+    with pytest.raises(FileNotFoundError):
+        phreeqc.load_database(tmp_path / "日本.dat")
 
 
 def test_load_bad_database(phreeqc, tmp_path):
