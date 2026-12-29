@@ -24,6 +24,14 @@ Changes in version 0.7.0 (not released yet)
   the included `phreeqc.dat`
 * `load_database()` also accepts a `Path`, and on Windows file names with
   characters such as umlauts
+* Add the command `phreeqpy`. `phreeqpy list` shows the IPhreeqc libraries that
+  can be downloaded for your platform, `phreeqpy download` downloads one without
+  changing any settings, and `phreeqpy info` shows which library and database are
+  used.
+* Add the package `phreeqpy-slim`. It contains the same code and databases as
+  `phreeqpy` but installs no other package and has no IPhreeqc library.
+* The COM server needs the package `pywin32`. `pip install phreeqpy` installs it
+  on Windows, but the conda package does not.
 
 Changes in version 0.6.2
 ------------------------
