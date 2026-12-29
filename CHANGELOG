@@ -8,6 +8,22 @@ Changes in version 0.7.0 (not released yet)
 * Add `phreeqpy.__version__`
 * `phreeqpy.iphreeqc.phreeqc_com` can be imported without `pywin32`. Only
   creating an `IPhreeqc` object needs it.
+* `IPhreeqc()` uses the IPhreeqc library from the package `phreeqcrm`. The
+  libraries of version 3.7.3 and older are no longer included. Results can differ
+  slightly from those of version 3.7.3.
+* Choose your own library with the argument `dll_path`, the environment variable
+  `PHREEQPY_DLL_PATH`, or `dll_path` in the section `[iphreeqc]` of
+  `~/.phreeqpy/phreeqpy.toml`. The first one that is set is used.
+* `dll_path` must be the path of an existing file. The operating system no longer
+  searches for a bare name such as `libiphreeqc.so`.
+* Include the databases of IPhreeqc 3.8.6. `phreeqpy.databases.get_database_path()`
+  returns the path of a database. IPhreeqc 3.7.3 cannot read some of them, such
+  as `phreeqc.dat`.
+* `IPhreeqc(auto_load_database=True)` loads the database from the environment
+  variable `PHREEQPY_DATABASE_PATH`, from `database_path` in the settings file, or
+  the included `phreeqc.dat`
+* `load_database()` also accepts a `Path`, and on Windows file names with
+  characters such as umlauts
 
 Changes in version 0.6.2
 ------------------------
