@@ -34,6 +34,7 @@ phreeqpy = "phreeqpy.cli:main"
 
 [project.urls]
 Homepage = "https://www.phreeqpy.com/"
+Documentation = "https://phreeqpy.readthedocs.io/"
 Source = "https://github.com/hydrocomputing/phreeqpy"
 
 [build-system]

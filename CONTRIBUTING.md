@@ -47,6 +47,17 @@ pixi run format
 
 GitHub runs the same checks for every pull request.
 
+## Building the documentation
+
+The documentation is in `docs/source`. The tutorials are notebooks, which run at each
+build. A warning or a failing cell stops the build:
+
+```shell
+pixi run docs-build
+```
+
+Then open `docs/_build/html/index.html`. Please save notebooks without outputs.
+
 ## Building IPhreeqc libraries
 
 `phreeqpy download` offers libraries that are built with
