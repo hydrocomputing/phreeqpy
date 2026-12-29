@@ -1,52 +1,166 @@
-[build-system]
-requires = [
-    "setuptools>=60",
-    "setuptools-scm>=8.0"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "phreeqpy"
-description = "Python tools for PHREEQC."
-authors = [
-    {name = "Mike Müller", email = 'mmueller@hydrocomputing.com'},
-    ]
+version = "0.7.0"
+description = "Python tools for PHREEQC"
 readme = "README.md"
-requires-python = ">=3.9"
-keywords = [
-    "PHREEQC",
-    "hydrogeochemistry",
-    "modeling",
-    "modeling coupling"
-    ]
-license = {text = "BSD-3-Clause"}
-classifiers = [
-  "Development Status :: 5 - Production/Stable",
-  "License :: OSI Approved :: BSD License",
-  "Programming Language :: Python :: 3",
-  "Environment :: Console",
-  "Framework :: Jupyter :: JupyterLab",
-  "Intended Audience :: Developers",
-  "Intended Audience :: Science/Research",
-  "Operating System :: Microsoft :: Windows",
-  "Operating System :: POSIX",
-  "Operating System :: MacOS :: MacOS X",
-  "Programming Language :: Python :: Implementation :: CPython",
-  "Intended Audience :: Science/Research",
-  "Topic :: Scientific/Engineering :: Hydrology"
+authors = [
+    { name = "Mike Müller", email = "mmueller@hydrocomputing.com" }
 ]
-
-
-dynamic = ["version"]
-
+license = "BSD-3-Clause"
+license-files = ["AUTHORS", "LICENSE", "NOTICE-PHREEQC"]
+requires-python = ">=3.13"
+keywords = ["PHREEQC", "hydrogeochemistry", "modeling", "modeling coupling"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Framework :: Jupyter :: JupyterLab",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Scientific/Engineering :: Hydrology",
+]
 dependencies = [
-    "pywin32; os_name == 'nt'"
+    "pandas",
+    "phreeqcrm>=0.0.17",
+    "pywin32; os_name == 'nt'",
 ]
 
 [project.urls]
-home-page = "https://www.phreeqpy.com/"
+Homepage = "https://www.phreeqpy.com/"
+Source = "https://github.com/hydrocomputing/phreeqpy"
 
-[tool.setuptools]
-zip-safe = false
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
 
-[tool.setuptools_scm]
-write_to = "src/phreeqpy/_version.py"
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+# The macOS wheels of phreeqcrm need version 15.
+platforms = [
+    { name = "osx-15-arm64", subdir = "osx-arm64", macos = "15.0" },
+    "linux-64",
+    "win-64",
+]
+preview = ["pixi-build"]
+
+# Keep in line with `.python-version`.
+[tool.pixi.dependencies]
+python = "3.14.*"
+
+[tool.pixi.pypi-dependencies]
+phreeqpy = { path = ".", editable = true }
+
+[tool.pixi.tasks.setup]
+cmd = "git config core.hooksPath .githooks"
+description = "Activate the pre-commit hook"
+
+# Build conda package with Pixi
+[tool.pixi.package.build]
+backend = { name = "pixi-build-python", version = "0.*" }
+
+# Without this, `project.dependencies` are missing from the conda package.
+[tool.pixi.package.build.config]
+ignore-pypi-mapping = false
+
+# Tests
+[tool.pixi.feature.test.dependencies]
+pytest = ">=9.2,<10"
+pytest-cov = ">=7.1,<8"
+
+[tool.pixi.feature.test.tasks.test]
+cmd = "pytest --cov --cov-report=term-missing"
+description = "Run the tests with branch coverage"
+default-environment = "test"
+
+# Other supported Python versions, keep in line with `requires-python`
+[tool.pixi.feature.py313.dependencies]
+python = "3.13.*"
+
+[tool.pixi.feature.py313.pypi-dependencies]
+phreeqpy = { path = ".", editable = true }
+
+# Linting
+[tool.pixi.feature.lint.dependencies]
+ruff = ">=0.17.8,<0.18"
+
+[tool.pixi.feature.lint.tasks.lint]
+cmd = "ruff check && ruff format --check"
+description = "Check code and formatting with Ruff"
+
+[tool.pixi.feature.lint.tasks.format]
+cmd = "ruff check --fix --exit-zero && ruff format"
+description = "Fix and format the code with Ruff"
+
+[tool.pixi.feature.pylint.dependencies]
+pylint = ">=4.2,<5"
+
+[tool.pixi.feature.pylint.tasks.pylint]
+cmd = "pylint src"
+description = "Run the occasional checks that Ruff lacks"
+
+# Examples
+# phreeqcrm from conda-forge, because its macOS wheel brings a second OpenMP library.
+[tool.pixi.feature.lab.dependencies]
+jupyterlab = ">=4.7,<5"
+matplotlib = ">=3.10,<4"
+pandas = "*"
+phreeqcrm = "*"
+
+[tool.pixi.feature.lab.tasks.lab]
+cmd = "jupyter lab examples"
+description = "Run the examples"
+
+# Build
+[tool.pixi.feature.build.dependencies]
+uv = ">=0.14.0,<0.15"
+
+[tool.pixi.feature.build.tasks.build-wheel]
+cmd = "uv build --wheel --clear"
+description = "Build a Python wheel"
+
+[tool.pixi.feature.build.tasks.build-conda]
+cmd = "pixi publish --target-dir conda-dist --force"
+description = "Build a conda package"
+
+[tool.pixi.feature.build.tasks.package-test]
+cmd = "python scripts/release.py package-test"
+description = "Build the packages, install them and import all modules"
+
+[tool.pixi.environments]
+default = { solve-group = "default" }
+test = { features = ["test"], solve-group = "default" }
+test-py313 = { features = ["test", "py313"], no-default-feature = true }
+lint = { features = ["lint"], no-default-feature = true }
+pylint = { features = ["pylint"], solve-group = "default" }
+lab = { features = ["lab"], solve-group = "default" }
+build = { features = ["build"], solve-group = "default" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["phreeqpy"]
+
+[tool.ruff]
+# Until the documentation is redone
+extend-exclude = ["doc", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "PTH", "ANN", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests*/**" = ["ANN"]
+# Without type hints so far. Remove an entry when its module is reworked.
+"src/phreeqpy/input/**" = ["ANN"]
+"src/phreeqpy/iphreeqc/phreeqc_com.py" = ["ANN"]
+"src/phreeqpy/iphreeqc/phreeqc_dll.py" = ["ANN"]
+"src/phreeqpy/phreeqcrm/rm_model.py" = ["ANN"]
+
+[tool.pylint."messages control"]
+disable = ["all"]
+enable = ["duplicate-code", "cyclic-import", "no-member", "arguments-differ"]

@@ -4,8 +4,6 @@ New Interface for PHREEQC-COM-Server.
 Make it exchangeable with ctypes interface.
 """
 
-from win32com.client import Dispatch
-
 
 class IPhreeqc(object):
     """
@@ -16,6 +14,8 @@ class IPhreeqc(object):
 
     def __init__(self):
         """Connect with COM server."""
+        from win32com.client import Dispatch
+
         phreeqc = Dispatch('IPhreeqcCOM.Object')
         self.phreeqc = phreeqc
         method_mapping = [

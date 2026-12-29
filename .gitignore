@@ -1,17 +1,26 @@
-_version.py
-**/__pycache__/**
-*.egg-info
-dist/**
-build/**
-**/.ipynb_checkpoints/**
-doc/_build/**# pixi environments
-.pixi
-*.egg-info
-doc/_build
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+# Python
+__pycache__
+*.egg-info
+.coverage
+dist
+conda-dist/
+
+# Documentation
+docs/_build/
+docs/source/jupyter_execute/
+.ipynb_checkpoints
+
+# pixi.lock is the only lock file
+uv.lock
+
+# Old documentation
+doc/_build/
+
 # PhreeqcRM intermediate files
-**.chem.txt
-**.log.txt
-**.dump
+*.chem.txt
+*.log.txt
+*.dump
