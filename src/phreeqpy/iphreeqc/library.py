@@ -5,7 +5,7 @@ from importlib.machinery import EXTENSION_SUFFIXES
 from importlib.util import find_spec
 from pathlib import Path
 
-from phreeqpy.config import config_path, find_path
+from phreeqpy.config import find_path
 
 
 def _find_default_library() -> Path | None:
@@ -38,5 +38,5 @@ def find_library(dll_path: str | os.PathLike | None = None) -> tuple[Path, str]:
         "There is no IPhreeqc library. Either install the default library with "
         "`pip install phreeqpy`, or set the path of your own library with the "
         "argument `dll_path`, the environment variable PHREEQPY_DLL_PATH, or "
-        f"`dll_path` in the section [iphreeqc] of {config_path()}."
+        "`dll_path` in the section [iphreeqc] of ~/.phreeqpy/phreeqpy.toml."
     )

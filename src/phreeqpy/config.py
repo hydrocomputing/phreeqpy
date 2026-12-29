@@ -20,7 +20,11 @@ def config_path() -> Path:
 
 def _read_setting(name: str) -> str | None:
     """Return a value from the section `[iphreeqc]` of the settings file."""
-    path = config_path()
+    try:
+        path = config_path()
+    except RuntimeError:
+        # There is no home directory, for example in some containers.
+        return None
     if not path.is_file():
         return None
     try:
@@ -57,7 +61,12 @@ def find_path(
         source = str(config_path())
     else:
         return None
-    path = Path(value).expanduser().absolute()
+    try:
+        path = Path(value).expanduser().absolute()
+    except RuntimeError as err:
+        raise FileNotFoundError(
+            f"The home directory in {value} is unknown (set by: {source})"
+        ) from err
     if not path.is_file():
         raise FileNotFoundError(f"{path} is not an existing file (set by: {source})")
     return path, source

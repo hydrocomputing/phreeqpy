@@ -307,12 +307,18 @@ class IPhreeqc:
         Raises `FileNotFoundError` if there is no such file and
         `PhreeqcException` if there are errors in the database.
         """
-        if sys.platform == "win32":
-            # PHREEQC opens files with the ANSI code page.
-            encoded_name = os.fspath(database_name).encode("mbcs")
+        try:
+            if sys.platform == "win32":
+                # PHREEQC opens files with the ANSI code page.
+                encoded_name = os.fspath(database_name).encode("mbcs")
+            else:
+                encoded_name = os.fsencode(database_name)
+        except UnicodeEncodeError:
+            # PHREEQC cannot open this path, but Python can.
+            content = Path(database_name).read_bytes()
+            errors = self._load_database_string(self.id_, content)
         else:
-            encoded_name = os.fsencode(database_name)
-        errors = self._load_database(self.id_, encoded_name)
+            errors = self._load_database(self.id_, encoded_name)
         self.phc_database_error_count = errors
         if errors != 0:
             if not Path(database_name).is_file():
