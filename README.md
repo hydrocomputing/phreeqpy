@@ -12,7 +12,7 @@ It runs on Linux, macOS, and Windows.
 
 ## Installation
 
-PhreeqPy needs Python 3.13 or later. PHREEQC and its databases are included, and there is
+PhreeqPy needs Python 3.11 or later. PHREEQC and its databases are included, and there is
 nothing to configure. Install it from PyPI:
 
     pip install phreeqpy

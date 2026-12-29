@@ -15,7 +15,7 @@ def test_slim_differs_only_in_name_and_dependencies():
     expected["project"]["dependencies"] = []
     expected["tool"]["uv"] = {"build-backend": {"module-name": "phreeqpy"}}
     pixi = expected["tool"]["pixi"]
-    for table in (pixi, pixi["feature"]["py313"]):
+    for table in (pixi, pixi["feature"]["py311"]):
         dependencies = table["pypi-dependencies"]
         dependencies["phreeqpy-slim"] = dependencies.pop("phreeqpy")
     assert tomllib.loads(release.slim_pyproject(TEXT)) == expected

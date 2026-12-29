@@ -26,7 +26,7 @@ SLIM_CHANGES = [
         'build-backend = "uv_build"\n\n'
         '[tool.uv.build-backend]\nmodule-name = "phreeqpy"',
     ),
-    # In the default environment and the one for Python 3.13
+    # In the default environment and the one for Python 3.11
     (r"^phreeqpy = \{ path", 2, "phreeqpy-slim = { path"),
 ]
 

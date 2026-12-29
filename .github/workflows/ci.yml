@@ -32,7 +32,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        environment: [test, test-py313]
+        environment: [test, test-py311]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7

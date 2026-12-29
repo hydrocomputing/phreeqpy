@@ -1,6 +1,6 @@
 # Installation
 
-PhreeqPy needs Python 3.13 or later. Choose one of these ways. PHREEQC and its databases
+PhreeqPy needs Python 3.11 or later. Choose one of these ways. PHREEQC and its databases
 are included, and there is nothing to configure afterwards.
 
 With pip:
