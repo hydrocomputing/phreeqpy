@@ -19,17 +19,14 @@ See `examples/phreeqcrm/advect.py` for a usage example for PhreeqcRM.
 
 ## Installation
 
-Install PhreeqPy with the IPhreeqc interface from PyPI:
+PhreeqPy needs Python 3.13 or later. Install it with everything for IPhreeqc and
+PhreeqcRM from PyPI:
 
     pip install phreeqpy
 
-PhreeqcRM needs two more packages and Python 3.11 or later:
+On macOS, this needs version 15 or later. The examples also need `matplotlib`.
 
-    pip install phreeqpy phreeqcrm pandas
-
-The example also needs `matplotlib`.
-
-The conda package includes everything for IPhreeqc and PhreeqcRM:
+Or install the conda package:
 
     conda install -c hydrocomputing phreeqpy
 
@@ -41,6 +38,22 @@ For pixi add this to your `pixi.toml`:
 
     [dependencies]
     phreeqpy = { version = "*", channel = "hydrocomputing" }
+
+## Using IPhreeqc
+
+    from phreeqpy.iphreeqc.phreeqc_dll import IPhreeqc
+
+    phreeqc = IPhreeqc(auto_load_database=True)
+    phreeqc.run_string("""
+    SOLUTION 1
+    SELECTED_OUTPUT
+        -reset false
+        -pH
+    END
+    """)
+    print(phreeqc.get_selected_output_array())
+
+This uses the included database `phreeqc.dat` and prints `[['pH'], [7.0]]`.
 
 ## Creating PHREEQC input
 
@@ -57,5 +70,5 @@ Contributions are welcome. See
 
 PhreeqPy uses the
 [BSD-3-Clause license](https://github.com/hydrocomputing/phreeqpy/blob/main/LICENSE).
-The included IPhreeqc libraries come with the
+The included databases come with the
 [notice of the USGS](https://github.com/hydrocomputing/phreeqpy/blob/main/NOTICE-PHREEQC).

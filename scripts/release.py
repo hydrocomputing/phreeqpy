@@ -78,11 +78,19 @@ def check_release(tag: str, docs: bool) -> None:
 
 
 def import_code(name: str, version: str) -> str:
-    """Return code that checks the version and imports all modules of a package."""
+    """Return code that checks the version, runs IPhreeqc and imports all modules.
+
+    It ignores the settings of the user, to test the default library.
+    """
     package = name.replace("-", "_")
     return f"""
-import importlib, pkgutil, {package}
+import importlib, os, pkgutil, {package}
 assert {package}.__version__ == "{version}"
+os.environ["HOME"] = os.environ["USERPROFILE"] = os.getcwd()
+os.environ.pop("PHREEQPY_DLL_PATH", None)
+os.environ.pop("PHREEQPY_DATABASE_PATH", None)
+from phreeqpy.iphreeqc.phreeqc_dll import IPhreeqc
+IPhreeqc(auto_load_database=True).run_string("SOLUTION 1\\nEND")
 for module in pkgutil.walk_packages({package}.__path__, "{package}."):
     if not module.name.endswith(".__main__"):
         importlib.import_module(module.name)
