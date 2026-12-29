@@ -26,7 +26,7 @@ def read_outflow(file_name):
     """Read outflow values.
     """
     fobj = open(file_name)
-    header = fobj.next().split()
+    header = next(fobj).split()
     outflow = {}
     for head in header:
         outflow[head] = []

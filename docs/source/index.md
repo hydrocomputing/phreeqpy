@@ -18,6 +18,20 @@ This documentation describes version 0.7.0, which is not released yet.
 The packages `phreeqpy` and `phreeqpy-slim`
 :::
 
+:::{grid-item-card} IPhreeqc
+:link: iphreeqc
+:link-type: doc
+
+Tutorial: run PHREEQC input and read the results
+:::
+
+:::{grid-item-card} PhreeqcRM
+:link: phreeqcrm
+:link-type: doc
+
+Tutorial: reactions in many cells for transport models
+:::
+
 :::{grid-item-card} IPhreeqc library
 :link: libraries
 :link-type: doc
@@ -45,6 +59,14 @@ All classes and functions
 Please report bugs and ideas as
 [GitHub issues](https://github.com/hydrocomputing/phreeqpy/issues). For questions, there
 is a [mailing list](https://groups.google.com/g/phreeqpy-users).
+
+```{toctree}
+:hidden:
+:caption: Tutorials
+
+iphreeqc
+phreeqcrm
+```
 
 ```{toctree}
 :hidden:

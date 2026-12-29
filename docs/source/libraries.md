@@ -10,7 +10,7 @@ Choose a **custom library** if
 * you need a certain version of PHREEQC, for example to reproduce older results, or
 * you changed the source code of PHREEQC.
 
-A custom library only affects `IPhreeqc`. PhreeqcRM always uses
+A custom library only affects `IPhreeqc`. [PhreeqcRM](phreeqcrm.ipynb) always uses
 `phreeqcrm`.
 
 ## Setting the path
@@ -86,7 +86,8 @@ They need at least these systems:
 
 :::{note}
 The Linux libraries do not work on Alpine Linux and other systems with musl instead of
-glibc, although `phreeqpy list` shows them there. Compile the library yourself.
+glibc, although `phreeqpy list` shows them there. Use the default library, because
+`phreeqcrm` is available for these systems, or compile the library yourself.
 :::
 
 ## Compiling a library

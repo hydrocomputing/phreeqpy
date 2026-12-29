@@ -202,6 +202,7 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "PTH", "ANN", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests*/**" = ["ANN"]
+"docs/**" = ["ANN"]
 # Without type hints so far. Remove an entry when its module is reworked.
 "src/phreeqpy/input/**" = ["ANN"]
 "src/phreeqpy/iphreeqc/phreeqc_com.py" = ["ANN"]

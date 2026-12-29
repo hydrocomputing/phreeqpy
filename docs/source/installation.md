@@ -18,8 +18,7 @@ With pip:
 pip install phreeqpy
 ```
 
-On macOS, this needs version 15 or later and Apple silicon, because `phreeqcrm`
-does.
+On macOS, this needs version 15 or later, because `phreeqcrm` does.
 
 With conda or mamba:
 
