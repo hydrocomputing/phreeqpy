@@ -67,8 +67,8 @@ its path:
 
     phreeqc = IPhreeqc(dll_path="/path/to/libiphreeqc.so")
 
-For some platforms, the newest library is IPhreeqc 3.7.3. It cannot read some of the
-included databases, such as `phreeqc.dat`. Load `wateq4f.dat` instead:
+IPhreeqc 3.7.3 cannot read some of the included databases, such as `phreeqc.dat`. Load
+`wateq4f.dat` instead:
 
     from phreeqpy.databases import get_database_path
 

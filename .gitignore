@@ -9,6 +9,9 @@ __pycache__
 dist
 conda-dist/
 
+# Results of scripts/build_library.py
+/build/
+
 # Documentation
 docs/_build/
 docs/source/jupyter_execute/
