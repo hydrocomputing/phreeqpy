@@ -91,3 +91,9 @@ def test_load_bad_database_that_is_not_utf8(phreeqc, tmp_path):
     path.write_bytes("SOLUTION_SPECIES\nfoo = bär\n".encode("latin-1"))
     with pytest.raises(PhreeqcException, match="foo = b"):
         phreeqc.load_database(str(path))
+
+
+def test_error_message_of_run_string(phreeqc):
+    phreeqc.load_database(DATABASE)
+    with pytest.raises(PhreeqcException, match=r"^An error occurred\.\n"):
+        phreeqc.run_string("SOLUTION 1\n    pH abc\nEND")

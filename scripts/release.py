@@ -87,10 +87,24 @@ def check_tagged(tag: str) -> None:
         raise ReleaseError(f"the current commit is not {tag}. Check out the tag first.")
 
 
+def check_notes(version: str) -> None:
+    """Refuse a changelog or documentation that is not ready for this version."""
+    expected = f"Changes in version {version}"
+    lines = (ROOT / "CHANGELOG").read_text(encoding="utf-8").splitlines()
+    heading = next((x for x in lines if x.startswith("Changes in version")), "")
+    if heading != expected:
+        raise ReleaseError(f"CHANGELOG starts with {heading!r}, not {expected!r}")
+    for path in sorted((ROOT / "docs" / "source").glob("*.md")):
+        text = " ".join(path.read_text(encoding="utf-8").split())
+        if "not released yet" in text:
+            raise ReleaseError(f"{path.name} still says 'not released yet'")
+
+
 def check_release(tag: str, docs: bool) -> None:
     """Run all checks that must pass before a release."""
     check_clean()
     check_untagged(tag)
+    check_notes(tag.removeprefix("v"))
     run("pixi", "lock", "--check")
     run_task("lint", "lint")
     run_task("test", "test")

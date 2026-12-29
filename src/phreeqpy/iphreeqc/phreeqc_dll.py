@@ -167,9 +167,9 @@ class IPhreeqc:
     def raise_string_error(self, errors):
         """Raise an exception with message from IPhreeqc error."""
         if errors > 1:
-            msg = f"{errors} errors occured.\n"
+            msg = f"{errors} errors occurred.\n"
         elif errors == 1:
-            msg = "An error occured.\n"
+            msg = "An error occurred.\n"
         else:
             msg = "Wrong error number."
         raise PhreeqcException(msg + self.get_error_string())

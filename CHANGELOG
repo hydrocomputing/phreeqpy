@@ -1,6 +1,6 @@
 
-Changes in version 0.7.0 (not released yet)
--------------------------------------------
+Changes in version 0.7.0
+------------------------
 
 * Python 3.13 or later is required
 * `pip install phreeqpy` also installs `phreeqcrm` and `pandas`

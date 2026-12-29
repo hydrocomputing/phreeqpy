@@ -133,3 +133,52 @@ def test_conda_upload_can_be_repeated(monkeypatch):
     assert "--force" not in upload
     names = [Path(arg).name for arg in upload if arg.endswith(".conda")]
     assert names == ["package-1.conda", "package-2.conda"]
+
+
+@pytest.fixture
+def write_notes(tmp_path, monkeypatch):
+    """Return a function that writes the changelog heading and the start page."""
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+
+    def write(heading, page="# PhreeqPy\n"):
+        source = tmp_path / "docs" / "source"
+        source.mkdir(parents=True)
+        (source / "index.md").write_text(page, encoding="utf-8")
+        text = f"{heading}\n---\n\n* A change\n\nChanges in version 0.6.2\n---\n"
+        (tmp_path / "CHANGELOG").write_text(text, encoding="utf-8")
+
+    return write
+
+
+def test_notes_of_a_release(write_notes):
+    write_notes("Changes in version 0.7.0")
+    release.check_notes("0.7.0")
+
+
+def test_changelog_not_released_yet(write_notes):
+    write_notes("Changes in version 0.7.0 (not released yet)")
+    with pytest.raises(release.ReleaseError, match="CHANGELOG"):
+        release.check_notes("0.7.0")
+
+
+def test_changelog_without_version(write_notes):
+    write_notes("Changes in version 0.6.2")
+    with pytest.raises(release.ReleaseError, match=r"0\.7\.0"):
+        release.check_notes("0.7.0")
+
+
+def test_docs_not_released_yet(write_notes):
+    page = "This describes version 0.7.0, which is not\nreleased yet.\n"
+    write_notes("Changes in version 0.7.0", page)
+    with pytest.raises(release.ReleaseError, match=r"index\.md"):
+        release.check_notes("0.7.0")
+
+
+def test_release_checks_the_notes(monkeypatch):
+    checked = []
+    monkeypatch.setattr(release, "check_clean", lambda: None)
+    monkeypatch.setattr(release, "check_untagged", lambda tag: None)
+    monkeypatch.setattr(release, "run", lambda *args: None)
+    monkeypatch.setattr(release, "check_notes", checked.append)
+    release.check_release("v0.7.0", docs=True)
+    assert checked == ["0.7.0"]
