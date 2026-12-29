@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import os
 import threading
 import zipfile
 from functools import partial
@@ -18,7 +19,11 @@ def home(tmp_path, monkeypatch):
     path.mkdir()
     monkeypatch.setenv("HOME", str(path))
     monkeypatch.setenv("USERPROFILE", str(path))
-    monkeypatch.delenv("PHREEQPY_DLL_PATH", raising=False)
+    # Set by `scripts/build_library.py` to test a new library
+    if library := os.environ.get("PHREEQPY_TEST_LIBRARY"):
+        monkeypatch.setenv("PHREEQPY_DLL_PATH", library)
+    else:
+        monkeypatch.delenv("PHREEQPY_DLL_PATH", raising=False)
     monkeypatch.delenv("PHREEQPY_DATABASE_PATH", raising=False)
     return path
 

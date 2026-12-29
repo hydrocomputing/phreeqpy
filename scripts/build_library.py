@@ -10,6 +10,8 @@ Usage: uv run scripts/build_library.py VERSION
 import argparse
 import hashlib
 import io
+import os
+import platform
 import subprocess
 import sys
 import tarfile
@@ -46,11 +48,14 @@ class BuildError(Exception):
     """A library cannot be built or does not work."""
 
 
-def run(*args: str | Path) -> None:
-    """Run a command and stop the build if it fails."""
+def run(*args: str | Path, **variables: str) -> None:
+    """Run a command with additional environment variables.
+
+    Raises `BuildError` if it fails.
+    """
     command = " ".join(str(arg) for arg in args)
     print(f"\n==> {command}", flush=True)
-    if subprocess.run(args, cwd=ROOT).returncode:
+    if subprocess.run(args, cwd=ROOT, env=os.environ | variables).returncode:
         raise BuildError(f"failed: {command}")
 
 
@@ -92,7 +97,11 @@ def build(version: str, directory: Path) -> Path:
         options = ["-DIPHREEQC_STATIC_RUNTIME=ON"]
         library = target / "Release" / "IPhreeqc.dll"
     elif sys.platform == "darwin":
-        options = ["-G", "Ninja", "-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0"]
+        options = [
+            *("-G", "Ninja", "-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0"),
+            # Python for Intel processors also runs on ARM. The tests use this Python.
+            f"-DCMAKE_OSX_ARCHITECTURES={platform.machine()}",
+        ]
         library = target / "libIPhreeqc.dylib"
     else:
         # Without debug symbols, which would make it many times larger
@@ -116,17 +125,48 @@ def make_archive(library: Path, version: str) -> Path:
     return path
 
 
+def test_archive(path: Path, version: str) -> None:
+    """Run the tests of PhreeqPy with the library in a zip file.
+
+    Deletes the zip file and raises `BuildError` if they fail.
+    """
+    try:
+        with tempfile.TemporaryDirectory() as name:
+            directory = Path(name).resolve()
+            with zipfile.ZipFile(path) as archive:
+                library = archive.extract(library_name(version), directory)
+            environment = directory / "environment"
+            run("uv", "venv", "--python", sys.executable, environment)
+            scripts = "Scripts" if sys.platform == "win32" else "bin"
+            python = environment / scripts / "python"
+            install = ("uv", "pip", "install", "--python", python)
+            run(*install, "pytest")
+            # Without `phreeqcrm`, the tests cannot use its library by mistake.
+            run(*install, "--no-deps", "--refresh-package", "phreeqpy", ROOT)
+            names = ("built_library", "iphreeqc", "databases")
+            run(
+                *(python, "-m", "pytest", "-p", "no:cacheprovider"),
+                *(f"tests/test_{name}.py" for name in names),
+                PHREEQPY_TEST_LIBRARY=library,
+                PHREEQPY_TEST_VERSION=version,
+            )
+    except BuildError:
+        path.unlink()
+        raise
+
+
 def main() -> None:
-    """Build the version given on the command line."""
+    """Build and test the version given on the command line."""
     parser = argparse.ArgumentParser(description="Build an IPhreeqc library.")
     parser.add_argument("version", help=f"one of {', '.join(SOURCES)}")
     version = parser.parse_args().version
     try:
         with tempfile.TemporaryDirectory() as directory:
             path = make_archive(build(version, Path(directory).resolve()), version)
+        test_archive(path, version)
     except BuildError as err:
         sys.exit(f"Error: {err}")
-    print(f"\nBuilt {path}")
+    print(f"\nBuilt {path} for {platform.machine()}")
 
 
 if __name__ == "__main__":
