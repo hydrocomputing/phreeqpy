@@ -1,13 +1,34 @@
 """Check and run releases. Use it through the Pixi tasks."""
 
 import argparse
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import tomllib
+import zipfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+CONDA_CHANNEL = "https://anaconda.org/hydrocomputing/main"
+
+# How `pyproject.toml` of PhreeqPy-Slim differs: pattern, number of matches, new text
+SLIM_CHANGES = [
+    (r'^name = "phreeqpy"$', 1, 'name = "phreeqpy-slim"'),
+    (r'^(description = "Python tools for PHREEQC)"$', 1, r'\1 without dependencies"'),
+    (r"^dependencies = \[\n(    .*\n)+\]$", 1, "dependencies = []"),
+    (
+        r'^build-backend = "uv_build"$',
+        1,
+        'build-backend = "uv_build"\n\n'
+        '[tool.uv.build-backend]\nmodule-name = "phreeqpy"',
+    ),
+    # In the default environment and the one for Python 3.13
+    (r"^phreeqpy = \{ path", 2, "phreeqpy-slim = { path"),
+]
 
 
 class ReleaseError(Exception):
@@ -77,60 +98,110 @@ def check_release(tag: str, docs: bool) -> None:
         run_task("docs", "docs-build")
 
 
-def import_code(name: str, version: str) -> str:
-    """Return code that checks the version, runs IPhreeqc and imports all modules.
-
-    It ignores the settings of the user, to test the default library.
-    """
-    package = name.replace("-", "_")
-    return f"""
-import importlib, os, pkgutil, {package}
-assert {package}.__version__ == "{version}"
-os.environ["HOME"] = os.environ["USERPROFILE"] = os.getcwd()
-os.environ.pop("PHREEQPY_DLL_PATH", None)
-os.environ.pop("PHREEQPY_DATABASE_PATH", None)
-from phreeqpy.iphreeqc.phreeqc_dll import IPhreeqc
-IPhreeqc(auto_load_database=True).run_string("SOLUTION 1\\nEND")
-for module in pkgutil.walk_packages({package}.__path__, "{package}."):
-    if not module.name.endswith(".__main__"):
-        importlib.import_module(module.name)
-"""
+def slim_pyproject(text: str) -> str:
+    """Return `pyproject.toml` of PhreeqPy-Slim, made from the one of PhreeqPy."""
+    for pattern, expected, new in SLIM_CHANGES:
+        text, count = re.subn(pattern, new, text, flags=re.MULTILINE)
+        if count != expected:
+            raise ReleaseError(
+                f"pyproject.toml has {count} instead of {expected} lines like {pattern}"
+            )
+    return text
 
 
-def test_wheel(name: str, version: str) -> None:
-    """Install the built wheel into a fresh environment and import it."""
-    package = name.replace("-", "_")
-    wheels = list((ROOT / "dist").glob(f"{package}-{version}-*.whl"))
-    if len(wheels) != 1:
-        raise ReleaseError(f"expected one wheel for {version}, found {len(wheels)}")
-    run(
-        *("uv", "run", "--isolated", "--no-project", "--python", sys.executable),
-        *("--with", str(wheels[0]), "python", "-c", import_code(name, version)),
-    )
+def slim_source(directory: Path) -> Path:
+    """Copy the files in Git to a directory and turn them into PhreeqPy-Slim."""
+    for name in git("ls-files").splitlines():
+        target = directory / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, target)
+    path = directory / "pyproject.toml"
+    text = slim_pyproject(path.read_text(encoding="utf-8"))
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return directory
 
 
-def test_conda(name: str, version: str, channels: list[str | dict]) -> None:
-    """Build the conda package, install it into a fresh environment and import it."""
-    names = [c if isinstance(c, str) else c["channel"] for c in channels]
+@contextmanager
+def temporary_slim_source() -> Iterator[Path]:
+    """Provide the source of PhreeqPy-Slim, which is not in Git."""
     with tempfile.TemporaryDirectory() as directory:
-        channel = Path(directory).resolve().as_uri()
-        run("pixi", "publish", "--target-channel", channel)
-        options = [part for c in [channel, *names] for part in ("--channel", c)]
-        run(
-            *("pixi", "exec", "--force-reinstall", *options),
-            *("--spec", f"{name}=={version}", "--spec", "python"),
-            *("python", "-c", import_code(name, version)),
+        yield slim_source(Path(directory).resolve() / "phreeqpy-slim")
+
+
+def build() -> None:
+    """Build source archives, and wheels from them, of both packages."""
+    run("uv", "build", "--clear")
+    with temporary_slim_source() as source:
+        run("uv", "build", "--out-dir", str(ROOT / "dist"), str(source))
+
+
+def publish_conda(channel: str) -> None:
+    """Build both conda packages and upload them to a channel."""
+    with temporary_slim_source() as source:
+        for path in (ROOT, source):
+            run("pixi", "publish", "--path", str(path), "--target-channel", channel)
+
+
+def check_wheel(wheel: Path) -> None:
+    """Refuse a wheel that does not contain exactly the files in Git."""
+    with zipfile.ZipFile(wheel) as archive:
+        names = {n for n in archive.namelist() if not n.endswith("/")}
+    found = {n for n in names if not n.split("/")[0].endswith(".dist-info")}
+    files = git("ls-files", "src").splitlines()
+    expected = {name.removeprefix("src/") for name in files}
+    if found != expected:
+        raise ReleaseError(
+            f"{wheel.name} has additional files {sorted(found - expected)} "
+            f"and lacks {sorted(expected - found)}"
         )
 
 
+def package_checks(version: str) -> Iterator[tuple[str, list[str], list[str]]]:
+    """Return name, additional packages and check command for each installation."""
+    script = str(ROOT / "scripts" / "check_package.py")
+    yield "phreeqpy", [], ["python", script, "phreeqpy", version]
+    slim = ["python", script, "phreeqpy-slim", version]
+    yield "phreeqpy-slim", [], slim
+    yield "phreeqpy-slim", ["phreeqcrm"], [*slim, "--with-library"]
+
+
+def test_wheels(version: str) -> None:
+    """Install the built wheels into fresh environments and check them."""
+    for name, additional, command in package_checks(version):
+        package = name.replace("-", "_")
+        wheels = list((ROOT / "dist").glob(f"{package}-{version}-*.whl"))
+        if len(wheels) != 1:
+            raise ReleaseError(f"expected one wheel of {name}, found {len(wheels)}")
+        check_wheel(wheels[0])
+        options = [p for w in [str(wheels[0]), *additional] for p in ("--with", w)]
+        run(
+            *("uv", "run", "--isolated", "--no-project", "--python", sys.executable),
+            *(*options, *command),
+        )
+
+
+def test_conda(version: str, channels: list[str | dict]) -> None:
+    """Build the conda packages, install them into fresh environments and check them."""
+    names = [c if isinstance(c, str) else c["channel"] for c in channels]
+    with tempfile.TemporaryDirectory() as directory:
+        channel = Path(directory).resolve().as_uri()
+        publish_conda(channel)
+        options = [part for c in [channel, *names] for part in ("--channel", c)]
+        for name, additional, command in package_checks(version):
+            specs = [f"{name}=={version}", "python", *additional]
+            run(
+                *("pixi", "exec", "--force-reinstall", *options),
+                *(part for spec in specs for part in ("--spec", spec)),
+                *command,
+            )
+
+
 def test_packages(config: dict) -> None:
-    """Build and test the wheel and, if there is one, the conda package."""
-    name, version = config["project"]["name"], config["project"]["version"]
-    pixi = config["tool"]["pixi"]
-    run_task("build", "build-wheel")
-    test_wheel(name, version)
-    if "package" in pixi:
-        test_conda(name, version, pixi["workspace"]["channels"])
+    """Build and test the wheels and the conda packages."""
+    version = config["project"]["version"]
+    build()
+    test_wheels(version)
+    test_conda(version, config["tool"]["pixi"]["workspace"]["channels"])
 
 
 def has_docs(config: dict) -> bool:
@@ -148,26 +219,29 @@ def release(config: dict) -> None:
     check_clean()
     git("tag", "--annotate", tag, "--message", f"Release {version}")
     run_task("build", "upload-pypi")
-    if "package" in config["tool"]["pixi"]:
-        run_task("build", "upload-conda")
+    run_task("build", "upload-conda")
     print(f"\nReleased {tag}. Publish the tag with: git push origin {tag}")
 
 
 def main() -> None:
     """Run the command given on the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
-    commands = ["check", "package-test", "release", "tag-check"]
-    parser.add_argument("command", choices=commands)
+    commands = ["build", "check", "package-test", "release", "tag-check"]
+    parser.add_argument("command", choices=[*commands, "upload-conda"])
     command = parser.parse_args().command
     config = read_config()
     tag = f"v{config['project']['version']}"
     try:
-        if command == "check":
+        if command == "build":
+            build()
+        elif command == "check":
             check_release(tag, has_docs(config))
         elif command == "package-test":
             test_packages(config)
         elif command == "tag-check":
             check_tagged(tag)
+        elif command == "upload-conda":
+            publish_conda(CONDA_CHANNEL)
         else:
             release(config)
     except ReleaseError as error:
