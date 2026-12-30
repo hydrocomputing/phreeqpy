@@ -17,7 +17,7 @@ pip install phreeqpy-slim
 or
 
 ```shell
-conda install -c hydrocomputing -c conda-forge phreeqpy-slim
+conda install -c conda-forge phreeqpy-slim
 ```
 
 Then [download or compile an IPhreeqc library](libraries.md) and set its path. Unlike

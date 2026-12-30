@@ -12,18 +12,17 @@ pip install phreeqpy
 With conda or mamba:
 
 ```shell
-conda install -c hydrocomputing -c conda-forge phreeqpy
+conda install -c conda-forge phreeqpy
 ```
 
 With [Pixi](https://pixi.sh), in the directory of your project:
 
 ```shell
-pixi workspace channel prepend hydrocomputing
 pixi add phreeqpy
 ```
 
-The channel `hydrocomputing` has to come first, because conda-forge has an old version of
-PhreeqPy.
+If conda or Pixi installs PhreeqPy 0.4.0, your environment has a Python version for which
+there is no current PhreeqPy or `phreeqcrm`. Use Python 3.11 to 3.14.
 
 Continue with the [tutorial for IPhreeqc](iphreeqc.ipynb).
 
