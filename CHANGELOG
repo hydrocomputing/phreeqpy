@@ -1,4 +1,11 @@
 
+Changes in version 0.7.2
+------------------------
+
+* The conda packages are on conda-forge. The README shows how to install PhreeqPy
+  from there with conda and Pixi. The code is the same as in version 0.7.1.
+
+
 Changes in version 0.7.1
 ------------------------
 
