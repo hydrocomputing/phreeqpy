@@ -19,7 +19,7 @@ nothing to configure. Install it from PyPI:
 
 or as a conda package:
 
-    conda install -c hydrocomputing -c conda-forge phreeqpy
+    conda install -c conda-forge phreeqpy
 
 ## Example
 
