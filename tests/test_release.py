@@ -1,5 +1,7 @@
+import sys
 import tomllib
 import zipfile
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -202,6 +204,93 @@ def test_failed_upload_tells_how_to_continue(monkeypatch, failing):
     assert tasks[-1] == failing
     assert f"failed: {failing}" in message
     assert "Do not start `release` again" in message
-    steps = ["pixi run upload-pypi", "pixi run upload-conda", "git push origin v"]
+    steps = [
+        "pixi run upload-pypi",
+        "pixi run upload-conda",
+        "git push origin v",
+        "pixi run github-release",
+    ]
     positions = [message.index(step) for step in steps]
     assert positions == sorted(positions)
+
+
+CHANGELOG = """
+Changes in version 0.8.0
+------------------------
+
+* First change with a long text that
+  continues `here`
+* Second change
+  * Detail that also
+    continues
+
+
+Changes in version 0.7.1
+------------------------
+
+* Older change
+"""
+
+NOTES = """\
+* First change with a long text that continues `here`
+* Second change
+  * Detail that also continues"""
+
+
+@pytest.fixture
+def changelog(tmp_path, monkeypatch):
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    (tmp_path / "CHANGELOG").write_text(CHANGELOG, encoding="utf-8")
+
+
+def test_release_notes_have_no_wrapped_lines(changelog):
+    # GitHub shows each line break in release notes.
+    assert release.release_notes("0.8.0") == NOTES
+
+
+def test_release_notes_of_the_last_section(changelog):
+    assert release.release_notes("0.7.1") == "* Older change"
+
+
+@pytest.mark.parametrize("version", ["0.8", "0.9.0"])
+def test_no_release_notes(changelog, version):
+    with pytest.raises(release.ReleaseError, match="CHANGELOG"):
+        release.release_notes(version)
+
+
+@pytest.fixture
+def github(changelog, monkeypatch):
+    """Return a function that publishes 0.8.0 and returns the commands for it."""
+
+    def publish(existing):
+        commands = []
+        monkeypatch.setattr(release, "output", lambda *args: "\n".join(existing))
+        monkeypatch.setattr(release, "run", lambda *args: commands.append(args))
+        source = "https://github.com/hydrocomputing/phreeqpy"
+        project = {"version": "0.8.0", "urls": {"Source": source}}
+        release.github_release({"project": project})
+        return commands
+
+    return publish
+
+
+def test_github_release(github):
+    [command] = github(["v0.7.1", "v0.8.0rc1"])
+    assert command[:4] == ("gh", "release", "create", "v0.8.0")
+    # Without it, `gh` creates a missing tag.
+    assert "--verify-tag" in command
+    options = dict(pairwise(command))
+    assert options["--repo"] == "https://github.com/hydrocomputing/phreeqpy"
+    assert options["--title"] == "PhreeqPy 0.8.0"
+    assert options["--notes"] == NOTES
+
+
+def test_github_release_can_be_repeated(github, capsys):
+    assert github(["v0.8.0", "v0.7.1"]) == []
+    assert "v0.8.0 is already on GitHub" in capsys.readouterr().out
+
+
+def test_output_of_a_failing_command():
+    code = "import sys; sys.exit('not logged in')"
+    with pytest.raises(release.ReleaseError, match="not logged in"):
+        release.output(sys.executable, "-c", code)

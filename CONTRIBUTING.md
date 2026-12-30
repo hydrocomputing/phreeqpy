@@ -90,17 +90,20 @@ number is the same as on [PyPI](https://pypi.org/project/phreeqpy/).
 Maintainers release from an up-to-date `main` without uncommitted or untracked files.
 The version is in `pyproject.toml`, and `CHANGELOG` has to start with it. PhreeqPy and
 PhreeqPy-Slim are always released together. `uv` needs a PyPI token for both in
-`UV_PUBLISH_TOKEN`, and Pixi needs a login for anaconda.org.
+`UV_PUBLISH_TOKEN`, and Pixi needs a login for anaconda.org. Log in to GitHub once with
+`pixi run -e build gh auth login`.
 
 ```shell
 pixi run release-check
 pixi run release
 git push origin v<version>
+pixi run github-release
 ```
 
 `release-check` changes nothing. `release` repeats the checks, builds and tests the
 packages, creates the tag, and uploads to PyPI and to the conda channel
-`hydrocomputing`.
+`hydrocomputing`. `github-release` publishes the release on GitHub with the changes from
+`CHANGELOG`. You can edit the text there afterwards.
 
 If `release` stops before it creates the tag, fix the cause and start it again. If an
 upload fails, continue with these commands. They skip what is already uploaded:

@@ -55,12 +55,17 @@ def run_task(environment: str, task: str) -> None:
     run("pixi", "run", "--environment", environment, task)
 
 
-def git(*args: str) -> str:
-    """Return the output of a Git command."""
-    result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+def output(*args: str) -> str:
+    """Return the output of a command."""
+    result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
     if result.returncode:
         raise ReleaseError(result.stderr.strip())
     return result.stdout.strip()
+
+
+def git(*args: str) -> str:
+    """Return the output of a Git command."""
+    return output("git", *args)
 
 
 def check_clean() -> None:
@@ -98,6 +103,17 @@ def check_notes(version: str) -> None:
         text = " ".join(path.read_text(encoding="utf-8").split())
         if "not released yet" in text:
             raise ReleaseError(f"{path.name} still says 'not released yet'")
+
+
+def release_notes(version: str) -> str:
+    """Return the changes in this version from the changelog."""
+    text = (ROOT / "CHANGELOG").read_text(encoding="utf-8")
+    _, *sections = re.split(r"^Changes in version (.+)\n-+\n", text, flags=re.MULTILINE)
+    notes = dict(zip(sections[::2], sections[1::2], strict=True)).get(version, "")
+    if not notes.strip():
+        raise ReleaseError(f"CHANGELOG has no changes for version {version}")
+    # GitHub shows each line break, so join wrapped lines.
+    return re.sub(r"\n +(?![-* ])", " ", notes.strip())
 
 
 def check_release(tag: str, docs: bool) -> None:
@@ -179,6 +195,20 @@ def upload_conda() -> None:
             *("pixi", "upload", "anaconda", "--skip-existing"),
             *("--owner", "hydrocomputing", "--channel", "main", *files),
         )
+
+
+def github_release(config: dict) -> None:
+    """Publish the release on GitHub, unless it already is there."""
+    version = config["project"]["version"]
+    tag = f"v{version}"
+    options = ["--repo", config["project"]["urls"]["Source"]]
+    listing = ["--limit", "1000", "--json", "tagName", "--jq", ".[].tagName"]
+    if tag in output("gh", "release", "list", *options, *listing).splitlines():
+        print(f"{tag} is already on GitHub.")
+        return
+    # Without `--verify-tag`, `gh` creates a missing tag.
+    options += ["--verify-tag", "--title", f"PhreeqPy {version}"]
+    run("gh", "release", "create", tag, *options, "--notes", release_notes(version))
 
 
 def check_wheel(wheel: Path) -> None:
@@ -265,16 +295,21 @@ def release(config: dict) -> None:
             "Continue with these commands, which skip what is already uploaded:\n"
             "    pixi run upload-pypi\n"
             "    pixi run upload-conda\n"
-            f"    git push origin {tag}"
+            f"    git push origin {tag}\n"
+            "    pixi run github-release"
         ) from error
-    print(f"\nReleased {tag}. Publish the tag with: git push origin {tag}")
+    print(
+        f"\nReleased {tag}. Publish the tag and the release on GitHub with:\n"
+        f"    git push origin {tag}\n"
+        "    pixi run github-release"
+    )
 
 
 def main() -> None:
     """Run the command given on the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
-    commands = ["build", "check", "package-test", "release", "tag-check"]
-    parser.add_argument("command", choices=[*commands, "upload-conda"])
+    commands = ["build", "check", "github-release", "package-test", "release"]
+    parser.add_argument("command", choices=[*commands, "tag-check", "upload-conda"])
     command = parser.parse_args().command
     config = read_config()
     tag = f"v{config['project']['version']}"
@@ -283,6 +318,8 @@ def main() -> None:
             build()
         elif command == "check":
             check_release(tag, has_docs(config))
+        elif command == "github-release":
+            github_release(config)
         elif command == "package-test":
             test_packages(config)
         elif command == "tag-check":
