@@ -21,6 +21,10 @@ or as a conda package:
 
     conda install -c conda-forge phreeqpy
 
+or with [Pixi](https://pixi.sh), in the directory of your project:
+
+    pixi add phreeqpy
+
 ## Example
 
     from phreeqpy.iphreeqc.phreeqc_dll import IPhreeqc
